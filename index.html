@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if(typeof Peer==="undefined")document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <style>
   :root{
     --sky:#060d1a; --panel:rgba(9,17,31,.9); --edge:#2a4466;
@@ -233,6 +234,7 @@
     <div class="bigcode" id="lobbyCode">----</div>
     <button class="small" onclick="copyCode()">COPY CODE</button>
     <button class="small" onclick="copyInvite()">COPY INVITE LINK</button>
+    <div class="lbl pink" id="netLine" style="margin-top:8px"></div>
     <div class="lbl mt" style="margin-bottom:8px">squad <span id="pCount"></span></div>
     <div class="tags" id="lobbyPlayers"></div>
     <div class="lbl mt" style="margin-bottom:6px">match settings</div>
@@ -2997,25 +2999,58 @@ function playAgain(){
    MULTIPLAYER (PeerJS / WebRTC, host is authoritative)
    ========================================================= */
 function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('')}
-function needPeer(){if(typeof Peer==='undefined'){toast('Multiplayer needs an internet connection (PeerJS failed to load).');return false}return true}
-function createLobby(){
-  const name=getValidName(true); if(!name)return;
-  if(!needPeer())return;
-  leave(true);
-  const code=genCode();
-  S.mode='multi'; S.isHost=true; S.myId='host'; S.code=code;
-  toast('Creating lobby…');
-  peer=new Peer(PREFIX+code);
-  peer.on('open',()=>{S.players=[{id:'host',name,score:0,wins:getStats().wins,kit:myKit()}];broadcastLobby()});
-  peer.on('connection',conn=>{
+function needPeer(){if(typeof Peer==='undefined'){toast("multiplayer couldn't load · check your internet, or this wifi may block it");return false}return true}
+const NET_ERR=['network','socket-error','socket-closed','server-error','disconnected'];
+function netHelp(type){
+  if(type==='peer-unavailable')return 'no lobby with that code · check it, or ask the host to make a new lobby';
+  if(type==='timeout')return "couldn't reach that lobby · check the code, or try mobile data";
+  if(type==='browser-incompatible')return "this browser can't do multiplayer · try chrome or safari";
+  if(type==='webrtc')return "couldn't link to the host · try mobile data or home wifi";
+  if(NET_ERR.includes(type))return "can't reach the match server · this wifi may block it · try mobile data";
+  return 'connection problem ('+type+') · refresh and try again';
+}
+function setNet(msg){const el=$('#netLine');if(el)el.textContent=msg||'';if(msg)toast(msg)}
+function createLobby(retry){
+  retry=typeof retry==='number'?retry:0;
+  if(!retry){
+    const name=getValidName(true); if(!name)return;
+    if(!needPeer())return;
+    leave(true); S.hostName=name; S.code=genCode(); S.players=[];
+  }
+  if(retry&&!(S.mode==='multi'&&S.isHost))return;          // player left while we were waiting
+  S.mode='multi'; S.isHost=true; S.myId='host';
+  const name=S.hostName, code=S.code;
+  toast(retry?`match server busy · retrying (${retry}/3)…`:'creating lobby…');
+  const pr=new Peer(PREFIX+code); peer=pr; let opened=false;
+  pr.on('open',()=>{
+    if(peer!==pr)return; opened=true; setNet('');
+    if(!S.players.some(p=>p.id==='host'))S.players=[{id:'host',name,score:0,wins:getStats().wins,kit:myKit()}];
+    if(S.phase==='lobby'||S.phase==='home')broadcastLobby();
+  });
+  pr.on('connection',conn=>{
     conn.on('data',d=>hostOnData(conn,d));
     conn.on('close',()=>hostDrop(conn.peer));
     conn.on('error',()=>hostDrop(conn.peer));
   });
-  peer.on('error',e=>{
-    if(e.type==='unavailable-id'){createLobby();return}
+  // the match server dropped us: players already in stay connected, we just re-register so new people can join
+  pr.on('disconnected',()=>{
+    if(peer!==pr||pr.destroyed)return;
+    setNet('reconnecting to the match server…');
+    setTimeout(()=>{try{if(peer===pr&&!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(e){}},1500);
+  });
+  pr.on('error',e=>{
+    if(peer!==pr)return;
     if(e.type==='peer-unavailable')return;
-    toast('Connection problem: '+e.type);
+    if(e.type==='unavailable-id'){                          // code clash: pick a new code
+      try{pr.destroy()}catch(_){}
+      if(opened){setNet('lost the lobby code · please make a new lobby');return}
+      S.code=genCode(); createLobby(Math.max(1,retry)); return;
+    }
+    if(NET_ERR.includes(e.type)){
+      if(opened)return;                                     // 'disconnected' handler reconnects
+      if(retry<3){try{pr.destroy()}catch(_){}setTimeout(()=>createLobby(retry+1),1500*(retry+1));return}
+    }
+    toast(netHelp(e.type)); if(!opened)leave();
   });
 }
 function hostOnData(conn,d){
@@ -3043,24 +3078,40 @@ function hostDrop(id){
   if(S.phase==='lobby')broadcastLobby();
   else if(S.phase==='question'){broadcast(answeredMsg());if(shooters().every(p=>p.id in S.answers))hostEndQuestion()}
 }
-function joinLobby(codeArg){
-  const name=getValidName(true); if(!name)return;
-  const code=(codeArg||$('#codeIn').value).trim().toUpperCase();
-  if(!/^[A-Z]{4}$/.test(code)){toast('Lobby codes are 4 letters');return}
-  if(!needPeer())return;
-  leave(true);
-  S.mode='multi'; S.isHost=false; S.code=code;
-  toast('Joining '+code+'…');
-  peer=new Peer();
-  const to=setTimeout(()=>{if(!hostConn||!hostConn.open){toast("Couldn't reach lobby "+code);leave()}},12000);
-  peer.on('open',id=>{
+function joinLobby(codeArg,retry){
+  retry=typeof retry==='number'?retry:0;
+  if(!retry){
+    const name=getValidName(true); if(!name)return;
+    const code=(typeof codeArg==='string'&&codeArg?codeArg:$('#codeIn').value).trim().toUpperCase();
+    if(!/^[A-Z]{4}$/.test(code)){toast('Lobby codes are 4 letters');return}
+    if(!needPeer())return;
+    leave(true); S.joinName=name; S.code=code;
+  }
+  if(retry&&!(S.mode==='multi'&&!S.isHost))return;          // player gave up while we were waiting
+  S.mode='multi'; S.isHost=false;
+  const name=S.joinName, code=S.code;
+  toast(retry?`retrying (${retry}/3)…`:'joining '+code+'…');
+  const pr=new Peer(); peer=pr; let linked=false, done=false;
+  const fail=type=>{
+    if(done||peer!==pr)return; done=true; clearTimeout(to);
+    try{pr.destroy()}catch(_){}
+    const canRetry=type==='peer-unavailable'?retry<1:(type!=='browser-incompatible'&&retry<3);
+    if(canRetry)setTimeout(()=>joinLobby(null,retry+1),1200*(retry+1));
+    else{toast(netHelp(type));leave()}
+  };
+  const to=setTimeout(()=>{if(!linked)fail('timeout')},10000);
+  pr.on('open',id=>{
+    if(peer!==pr)return;
     S.myId=id;
-    hostConn=peer.connect(PREFIX+code,{reliable:true});
-    hostConn.on('open',()=>{clearTimeout(to);hostConn.send({t:'join',name,wins:getStats().wins,kit:myKit()})});
-    hostConn.on('data',onMsg);
-    hostConn.on('close',()=>{if(S.mode==='multi'&&!S.isHost){toast('Lost connection to the host');leave()}});
+    const c=pr.connect(PREFIX+code,{reliable:true}); hostConn=c;
+    c.on('open',()=>{linked=true;clearTimeout(to);c.send({t:'join',name,wins:getStats().wins,kit:myKit()})});
+    c.on('data',onMsg);
+    c.on('close',()=>{if(peer===pr&&linked&&S.mode==='multi'&&!S.isHost){toast('lost connection to the host');leave()}});
+    c.on('error',()=>{if(!linked)fail('webrtc')});
   });
-  peer.on('error',e=>{clearTimeout(to);toast(e.type==='peer-unavailable'?'No lobby found with code '+code:'Connection problem: '+e.type);leave()});
+  // once we're linked to the host, the match server isn't needed any more
+  pr.on('disconnected',()=>{if(!linked&&!done)fail('network')});
+  pr.on('error',e=>{if(linked&&NET_ERR.includes(e.type))return; if(!linked)fail(e.type)});
 }
 function leave(silent){
   S.mode=null; S.isHost=false; S.phase='home'; S.replayTok++; S.golden=null; S.goldenIds=null; S.cfg=loadCfg();
