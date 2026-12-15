@@ -175,6 +175,11 @@
   .howtxt{font-size:20px;line-height:1.3;color:#c9d8ec;text-align:left}
   .howtxt p{margin:10px 0}
   @media (max-width:560px){.menubtn{font-size:9px;letter-spacing:1px;padding:11px 4px}.menubtn .mi{font-size:20px}}
+  .triedstrip{margin-bottom:8px}
+  .tagp.tried{color:#ff6b6b;border-color:#5a2234;text-decoration:line-through}
+  .tagp.out{opacity:.45}
+  .ansin.wrong{animation:shake .35s;border-color:#ff6b6b}
+  @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:2px;
     padding:10px 14px;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--text);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -256,6 +261,7 @@
   <div class="bar">
     <div class="tags answered" id="answeredStrip"></div>
     <div class="lbl statusline" id="status"></div>
+    <div class="tags triedstrip" id="triedStrip"></div>
     <div class="barinner" id="answerBar">
       <div class="ring" id="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rbg"/><circle cx="22" cy="22" r="18" class="rfg" id="ringFg"/></svg><span id="timeLeft">30</span></div>
       <input id="answerIn" class="ansin" maxlength="60" placeholder="type one answer…" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -289,7 +295,7 @@
     <div class="howtxt">
       <p>Every question has loads of right answers. Name <b>one</b>. The more obscure your answer, the better the finish.</p>
       <div class="tiers" id="tierTable"></div>
-      <p>A wrong answer goes <span style="color:#ff6b6b">off target</span> for 0. No answer and the keeper saves it.</p>
+      <p>Wrong guess? It doesn't count, so <b>keep guessing</b>. But each wrong guess costs <span style="color:#ff6b6b">3 seconds</span>. Run out of time and the keeper saves it.</p>
       <p><span class="cyan">Multiplayer:</span> create a lobby, share the 4-letter code, and everyone answers at the same time. Be the only player to find your answer for <b>+10 unassisted</b>. Tied at the top? It goes to a <span class="goldtxt">golden goal</span>.</p>
       <p><span class="goldtxt">♛ Wins</span> unlock shirts and hats in the locker, and unlocking never spends your wins.</p>
     </div>
@@ -2445,6 +2451,311 @@ const QUESTIONS = [
 4 South Melbourne
 5 Panachaiki
 5 Whittlesea Zebras / whittlesea`},
+
+{ cat:'eng', q:'Name a club that played in the 2024/25 League Two', hint:'Any of the 24', a:`
+1 Bradford City / bradford
+1 Doncaster Rovers / doncaster
+2 Notts County
+2 Port Vale
+2 AFC Wimbledon / wimbledon / dons
+2 Swindon Town / swindon
+2 Salford City / salford
+2 Chesterfield
+2 Grimsby Town / grimsby
+2 MK Dons / milton keynes dons / milton keynes
+3 Walsall
+3 Gillingham / gills
+3 Tranmere Rovers / tranmere
+3 Crewe Alexandra / crewe
+3 Colchester United / colchester
+3 Cheltenham Town / cheltenham
+3 Carlisle United / carlisle
+3 Newport County / newport
+4 Fleetwood Town / fleetwood
+4 Accrington Stanley / accrington
+4 Morecambe
+4 Barrow
+4 Bromley
+4 Harrogate Town / harrogate`},
+
+{ cat:'eng', q:'Name a club that won the Championship play-off final', hint:'2015 to 2025', a:`
+1 Aston Villa / villa
+1 Nottingham Forest / forest / nottm forest
+2 Fulham
+2 Brentford
+2 Southampton
+2 Sunderland
+2 Norwich City / norwich
+3 Luton Town / luton
+3 Hull City / hull
+3 Huddersfield Town / huddersfield`},
+
+{ cat:'eng', q:'Name a club that won the League One play-off final', hint:'2015 to 2025', a:`
+1 Sunderland
+2 Charlton Athletic / charlton
+2 Sheffield Wednesday / sheff wed / wednesday
+2 Blackpool
+2 Millwall
+3 Preston North End / preston / pne
+3 Barnsley
+3 Rotherham United / rotherham
+3 Wycombe Wanderers / wycombe
+4 Oxford United / oxford`},
+
+{ cat:'eng', q:'Name a club that won the League Two play-off final', hint:'2015 to 2025', a:`
+1 Coventry City / coventry
+1 Blackpool
+2 AFC Wimbledon / wimbledon / dons
+2 Port Vale
+2 Tranmere Rovers / tranmere
+3 Northampton Town / northampton
+3 Southend United / southend
+3 Carlisle United / carlisle
+3 Crawley Town / crawley
+4 Morecambe`},
+
+{ cat:'eng', q:'Name a club that won the EFL Trophy', hint:'Finals from 2010 to 2025', a:`
+1 Sunderland
+1 Portsmouth / pompey
+1 Coventry City / coventry
+2 Southampton
+2 Bristol City
+2 Barnsley
+2 Bolton Wanderers / bolton
+2 Peterborough United / peterborough / posh
+2 Lincoln City / lincoln
+3 Rotherham United / rotherham
+3 Salford City / salford
+3 Chesterfield
+3 Crewe Alexandra / crewe
+4 Carlisle United / carlisle`},
+
+{ cat:'eng', q:'Name a club that won the League Cup in the 1990s', hint:'1990 to 1999 finals', a:`
+1 Manchester United / man utd / man united / man u
+1 Liverpool
+1 Arsenal
+1 Chelsea
+2 Aston Villa / villa
+2 Tottenham Hotspur / tottenham / spurs
+3 Leicester City / leicester
+3 Nottingham Forest / forest / nottm forest
+4 Sheffield Wednesday / sheff wed / wednesday`},
+
+{ cat:'eng', q:'Name a club that won the FA Cup in the 1970s', hint:'1970 to 1979 finals', a:`
+1 Arsenal
+1 Liverpool
+1 Manchester United / man utd / man united / man u
+1 Chelsea
+2 Leeds United / leeds
+2 West Ham United / west ham
+3 Southampton
+3 Ipswich Town / ipswich
+4 Sunderland`},
+
+{ cat:'intl', q:'Name a country that played at Euro 2024', hint:'Germany 2024 · any of the 24', a:`
+1 Germany
+1 England
+1 Spain
+1 France
+1 Portugal
+1 Netherlands / holland
+1 Italy
+2 Scotland
+2 Belgium
+2 Croatia
+2 Switzerland
+2 Denmark
+2 Turkey / turkiye
+3 Austria
+3 Poland
+3 Ukraine
+3 Hungary
+3 Serbia
+3 Czech Republic / czechia
+3 Romania
+4 Albania
+4 Slovakia
+4 Slovenia
+4 Georgia`},
+
+{ cat:'intl', q:'Name a country that played at Euro 2016', hint:'France 2016 · any of the 24', a:`
+1 France
+1 Portugal
+1 England
+1 Wales
+1 Germany
+1 Spain
+1 Italy
+2 Iceland
+2 Belgium
+2 Northern Ireland
+2 Republic of Ireland / ireland / roi
+2 Croatia
+2 Switzerland
+3 Poland
+3 Russia
+3 Sweden
+3 Turkey / turkiye
+3 Ukraine
+3 Austria
+3 Czech Republic / czechia
+4 Hungary
+4 Slovakia
+4 Albania
+4 Romania`},
+
+{ cat:'intl', q:'Name a country that played at the 2006 World Cup', hint:'Germany 2006 · any of the 32', a:`
+1 Germany
+1 Italy
+1 France
+1 Brazil
+1 England
+1 Argentina
+1 Portugal
+1 Spain
+2 Netherlands / holland
+2 Mexico
+2 USA / united states / america / us
+2 Croatia
+2 Australia
+2 Japan
+2 Sweden
+2 Switzerland
+3 Ivory Coast / cote d ivoire / cote divoire
+3 Ghana
+3 Czech Republic / czechia
+3 Ukraine
+3 South Korea / korea / korea republic
+3 Poland
+3 Paraguay
+3 Ecuador
+3 Costa Rica
+3 Iran
+3 Saudi Arabia
+3 Tunisia
+4 Serbia and Montenegro / serbia & montenegro
+4 Trinidad and Tobago / trinidad / trinidad & tobago
+4 Angola
+5 Togo`},
+
+{ cat:'euro', q:'Name a club that has won the Belgian league since 2000', hint:'2000 to 2025', a:`
+1 Anderlecht
+1 Club Brugge / brugge / bruges
+2 Genk / krc genk
+2 Standard Liège / standard liege / standard
+3 Gent / kaa gent
+3 Union Saint-Gilloise / union sg / union st gilloise / union
+4 Antwerp / royal antwerp`},
+
+{ cat:'euro', q:'Name a club that has won the Turkish league', hint:'Any season', a:`
+1 Galatasaray / gala
+1 Fenerbahçe / fenerbahce / fener
+1 Beşiktaş / besiktas
+2 Trabzonspor
+4 Bursaspor
+4 İstanbul Başakşehir / basaksehir / istanbul basaksehir`},
+
+{ cat:'euro', q:'Name a club that has won the Greek league since 2000', hint:'2000 to 2025', a:`
+1 Olympiacos / olympiakos
+2 Panathinaikos
+2 AEK Athens / aek
+3 PAOK`},
+
+{ cat:'euro', q:'Name a club that has won the FIFA Club World Cup', hint:'2000 to 2025, any format', a:`
+1 Real Madrid / real / madrid
+1 Barcelona / barca
+1 Manchester United / man utd / man united / man u
+1 Manchester City / man city
+1 Chelsea
+1 Liverpool
+1 Bayern Munich / bayern / bayern munchen
+2 AC Milan / milan
+2 Inter Milan / inter / internazionale
+3 Corinthians
+4 São Paulo / sao paulo
+4 Internacional`},
+
+{ q:'Name a club Edinson Cavani has played for', hint:'Senior clubs', a:`
+1 PSG / paris saint germain / paris saint-germain / paris
+1 Manchester United / man utd / man united / man u
+2 Napoli
+2 Valencia
+2 Boca Juniors / boca
+3 Palermo
+4 Danubio`},
+
+{ q:'Name a club Ronaldo Nazário played for', hint:'R9 · senior clubs', a:`
+1 Real Madrid / real / madrid
+1 Barcelona / barca
+1 Inter Milan / inter / internazionale
+2 AC Milan / milan
+3 PSV Eindhoven / psv
+3 Corinthians
+4 Cruzeiro`},
+
+{ q:'Name a club Dele Alli has played for', hint:'Loans count', a:`
+1 Tottenham Hotspur / tottenham / spurs
+2 Everton
+2 MK Dons / milton keynes dons / milton keynes
+3 Beşiktaş / besiktas
+3 Como`},
+
+{ q:'Name a club Jack Grealish has played for', hint:'Loans count', a:`
+1 Aston Villa / villa
+1 Manchester City / man city
+2 Everton
+4 Notts County`},
+
+{ q:'Name a club Jordan Henderson has played for', hint:'Loans count', a:`
+1 Liverpool
+2 Sunderland
+2 Al-Ettifaq / ettifaq / al ettifaq
+2 Ajax / ajax amsterdam
+2 Brentford
+4 Coventry City / coventry`},
+
+{ q:'Name a club Mesut Özil played for', hint:'Senior clubs', a:`
+1 Arsenal
+1 Real Madrid / real / madrid
+2 Werder Bremen / bremen / werder
+2 Schalke / schalke 04
+3 Fenerbahçe / fenerbahce / fener
+4 İstanbul Başakşehir / basaksehir / istanbul basaksehir`},
+
+{ q:'Name a club Christian Eriksen has played for', hint:'Senior clubs', a:`
+1 Tottenham Hotspur / tottenham / spurs
+1 Manchester United / man utd / man united / man u
+2 Ajax / ajax amsterdam
+2 Inter Milan / inter / internazionale
+2 Brentford
+3 Wolfsburg / vfl wolfsburg`},
+
+{ q:'Name a team Thomas Tuchel has managed', hint:'Senior head coach roles', a:`
+1 Chelsea
+1 England
+1 Bayern Munich / bayern / bayern munchen
+1 PSG / paris saint germain / paris saint-germain / paris
+2 Borussia Dortmund / dortmund / bvb
+3 Mainz / mainz 05`},
+
+{ q:'Name a team Unai Emery has managed', hint:'Senior head coach roles', a:`
+1 Arsenal
+1 Aston Villa / villa
+2 PSG / paris saint germain / paris saint-germain / paris
+2 Sevilla
+2 Villarreal
+3 Valencia
+4 Spartak Moscow / spartak
+4 Almería / almeria
+5 Lorca Deportiva / lorca`},
+
+{ q:'Name a team Brendan Rodgers has managed', hint:'Up to 2025', a:`
+1 Liverpool
+1 Celtic
+1 Leicester City / leicester
+2 Swansea City / swansea
+3 Reading
+4 Watford`},
 ];
 
 /* =========================================================
@@ -2601,10 +2912,11 @@ function hostGoldenQuestion(){
   S.qList.push(shuffle(pool)[0]); S.qNum++; sendQuestion();
 }
 const shooters=()=>S.golden?S.players.filter(p=>S.golden.includes(p.id)):S.players;
+function answeredMsg(){const ids=Object.keys(S.answers);return {t:'answered',ids,scored:ids.filter(k=>S.answers[k].trim())}}
 function hostAnswer(id,text){
   if(S.phase!=='question'||(id in S.answers)||!shooters().find(p=>p.id===id))return;
   S.answers[id]=String(text||'').slice(0,60);
-  broadcast({t:'answered',ids:Object.keys(S.answers)});
+  broadcast(answeredMsg());
   if(shooters().every(p=>p.id in S.answers))hostEndQuestion();
 }
 function hostEndQuestion(){
@@ -2687,7 +2999,7 @@ function hostDrop(id){
   S.players=S.players.filter(p=>p.id!==id);
   toast(p.name+' left the game');
   if(S.phase==='lobby')broadcastLobby();
-  else if(S.phase==='question'){broadcast({t:'answered',ids:Object.keys(S.answers)});if(shooters().every(p=>p.id in S.answers))hostEndQuestion()}
+  else if(S.phase==='question'){broadcast(answeredMsg());if(shooters().every(p=>p.id in S.answers))hostEndQuestion()}
 }
 function joinLobby(codeArg){
   const name=myName(); if(!name){toast('Enter your name first');$('#nameIn').focus();return}
@@ -2734,7 +3046,7 @@ function onMsg(m){
   switch(m.t){
     case 'lobby':  S.phase='lobby'; S.code=m.code; if(!S.isHost&&m.cfg)S.cfg=sanitizeCfg(m.cfg); renderLobby(); break;
     case 'question': renderQuestion(m); break;
-    case 'answered': renderAnswered(m.ids); break;
+    case 'answered': renderAnswered(m.ids,m.scored); break;
     case 'reveal': renderReveal(m); break;
     case 'final':  renderFinal(m); break;
     case 'error':  toast(m.msg); leave(); break;
@@ -2811,6 +3123,7 @@ function renderQuestion(m){
   if(!spectating)setTimeout(()=>inp.focus(),60);
   $('#status').innerHTML=golden?(spectating?'<span class="goldtxt">golden goal</span> · the tied players shoot for the win':'<span class="goldtxt">golden goal</span> · best shot wins it'):'';
   renderAnswered([]);
+  S.tried=[]; S.triedRaw=[]; renderTried(); $('#answerIn').classList.remove('wrong'); $('#status').style.color='';
   Scene.reset(); Scene.setKit(myKit());
   S.endAt=Date.now()+m.secs*1000;
   clearInterval(S.timerInt);
@@ -2821,18 +3134,41 @@ function renderQuestion(m){
   };
   tick(); S.timerInt=setInterval(tick,200);
 }
-function renderAnswered(ids){
+function renderAnswered(ids,scored){
   if(S.mode!=='multi'){$('#answeredStrip').innerHTML='';return}
+  scored=scored||ids;
   const list=S.goldenIds?S.players.filter(p=>S.goldenIds.includes(p.id)):S.players;
-  $('#answeredStrip').innerHTML=list.map(p=>`<span class="tagp ${ids.includes(p.id)?'done':''}">${ids.includes(p.id)?'✓ ':''}${esc(p.name)}${crown(p.wins)}</span>`).join('');
+  $('#answeredStrip').innerHTML=list.map(p=>{
+    const sc=scored.includes(p.id), out=!sc&&ids.includes(p.id);
+    return `<span class="tagp ${sc?'done':''} ${out?'out':''}">${sc?'⚽ ':out?'✕ ':''}${esc(p.name)}${crown(p.wins)}</span>`;
+  }).join('');
 }
+const WRONG_PENALTY=3;   // seconds lost per wrong guess
+function flashStatus(t,col){const s=$('#status');s.textContent=t;s.style.color=col;clearTimeout(S.stT);S.stT=setTimeout(()=>{s.style.color=''},2200)}
+function renderTried(){$('#triedStrip').innerHTML=(S.triedRaw||[]).map(t=>`<span class="tagp tried">${esc(t)}</span>`).join('')}
 function submitAnswer(auto){
   if(S.submitted||S.phase==='home')return;
-  const text=$('#answerIn').value.trim();
-  if(!text&&!auto){toast('type an answer first');return}
+  const inp=$('#answerIn');
+  let text=inp.value.trim();
+  const ok=!!text&&matchAnswer(QUESTIONS[S.qi],text)!=null;
+  if(!auto){
+    if(!text){toast('type an answer first');return}
+    if(!ok){
+      const n=norm(text);
+      S.tried=S.tried||[]; S.triedRaw=S.triedRaw||[];
+      if(S.tried.includes(n)){flashStatus('already tried “'+text+'” · no time lost','#8fa0b8');inp.select();return}
+      S.tried.push(n); S.triedRaw.push(text);
+      S.endAt-=WRONG_PENALTY*1000;
+      inp.classList.remove('wrong'); void inp.offsetWidth; inp.classList.add('wrong');
+      flashStatus('✕ not on the board · −'+WRONG_PENALTY+'s · keep guessing','#ff6b6b');
+      renderTried(); inp.value=''; inp.focus();
+      return;
+    }
+  }else if(!ok)text='';
   S.submitted=true;
-  $('#answerIn').disabled=true; $('#shootBtn').disabled=true;
-  $('#status').textContent=auto&&!text?"time's up · no shot taken":S.mode==='multi'?'shot locked in · waiting for the others…':'lining it up…';
+  inp.disabled=true; $('#shootBtn').disabled=true;
+  $('#status').style.color='';
+  $('#status').textContent=!text?"time's up · no shot taken":S.mode==='multi'?'⚽ on target · waiting for the others…':'⚽ on target · lining it up…';
   if(S.isHost)hostAnswer(S.myId,text); else if(hostConn)hostConn.send({t:'answer',text});
 }
 function badge(r){
@@ -2858,7 +3194,7 @@ async function renderReveal(m){
   const tok=++S.replayTok; S.skipReplay=false;
   const q=QUESTIONS[m.qi];
   const me=m.results.find(r=>r.id===S.myId);
-  $('#answerBar').style.display='none'; $('#status').textContent=''; $('#answeredStrip').innerHTML='';
+  $('#answerBar').style.display='none'; $('#status').textContent=''; $('#answeredStrip').innerHTML=''; $('#triedStrip').innerHTML='';
   $('#results').innerHTML='';
   // worst shot first, best last; your own shot goes after others on equal points
   const order=me?[me]:[];   // only your own shot is animated
