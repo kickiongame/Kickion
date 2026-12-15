@@ -342,6 +342,25 @@
 const QUESTIONS_PER_GAME = 6;
 const SECS = 30;
 const PREFIX = 'kickion-v1-';
+/* ---------- connection helpers ----------
+   STUN servers let most players find each other.
+   A TURN relay is needed when players are on different networks (mobile data, college wifi).
+   Paste your free relay login (from metered.ca) into TURN_SERVERS, e.g.
+   const TURN_SERVERS=[{urls:'turn:global.relay.metered.ca:80',username:'xxx',credential:'yyy'}, ...];  */
+const TURN_USER='d83b856b018a69b0d35f863c', TURN_PASS='LBvO+kFpVI19L142';   // metered.ca relay (kickiongame account)
+const TURN_SERVERS=[
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'turn:global.relay.metered.ca:80',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turn:global.relay.metered.ca:443',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:TURN_USER,credential:TURN_PASS},
+];
+const ICE_SERVERS=[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  ...TURN_SERVERS
+];
+const PEER_OPTS={config:{iceServers:ICE_SERVERS}};
 const TIERS = {
   1:{name:'Tap-In',       pts:10,  desc:'schoolboy', color:'#9fb4cc'},
   2:{name:'Header',       pts:25,  desc:'proper fan', color:'#7fe3ff'},
@@ -3021,7 +3040,7 @@ function createLobby(retry){
   S.mode='multi'; S.isHost=true; S.myId='host';
   const name=S.hostName, code=S.code;
   toast(retry?`match server busy · retrying (${retry}/3)…`:'creating lobby…');
-  const pr=new Peer(PREFIX+code); peer=pr; let opened=false;
+  const pr=new Peer(PREFIX+code,PEER_OPTS); peer=pr; let opened=false;
   pr.on('open',()=>{
     if(peer!==pr)return; opened=true; setNet('');
     if(!S.players.some(p=>p.id==='host'))S.players=[{id:'host',name,score:0,wins:getStats().wins,kit:myKit()}];
@@ -3091,7 +3110,7 @@ function joinLobby(codeArg,retry){
   S.mode='multi'; S.isHost=false;
   const name=S.joinName, code=S.code;
   toast(retry?`retrying (${retry}/3)…`:'joining '+code+'…');
-  const pr=new Peer(); peer=pr; let linked=false, done=false;
+  const pr=new Peer(PEER_OPTS); peer=pr; let linked=false, done=false;
   const fail=type=>{
     if(done||peer!==pr)return; done=true; clearTimeout(to);
     try{pr.destroy()}catch(_){}
