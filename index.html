@@ -1641,8 +1641,10 @@ const QUESTIONS = [
 3 Charlton Athletic / charlton
 4 Wimbledon`},
 
-{ cat:'eng', q:'Name a club promoted from the National League into the Football League', hint:'Promoted 2015 to 2025 · non-league graduates', a:`
+{ cat:'eng', q:'Name a club promoted from the National League into the Football League', hint:'Promoted 2015 to 2026 · non-league graduates', a:`
 1 Wrexham
+2 York City / york
+2 Rochdale
 2 Stockport County / stockport
 2 Notts County
 2 Grimsby Town / grimsby
@@ -2326,6 +2328,123 @@ const QUESTIONS = [
 3 Freddie Ljungberg / ljungberg
 4 Stewart Houston / houston
 5 Pat Rice`},
+
+{ cat:'eng', q:'Name a club that won the FA Cup in the 1980s', hint:'1980 to 1989 finals', a:`
+1 Manchester United / man utd / man united / man u
+1 Liverpool
+2 Tottenham Hotspur / tottenham / spurs
+2 Everton
+3 West Ham United / west ham
+3 Wimbledon / crazy gang
+4 Coventry City / coventry`},
+
+{ cat:'eng', q:'Name a club that played in the 2024/25 League One', hint:'Any of the 24', a:`
+1 Birmingham City / birmingham
+1 Wrexham
+2 Huddersfield Town / huddersfield
+2 Charlton Athletic / charlton
+2 Bolton Wanderers / bolton
+2 Reading
+2 Blackpool
+2 Barnsley
+2 Wigan Athletic / wigan
+2 Stockport County / stockport
+3 Peterborough United / peterborough / posh
+3 Wycombe Wanderers / wycombe
+3 Leyton Orient / orient
+3 Lincoln City / lincoln
+3 Rotherham United / rotherham
+3 Bristol Rovers
+3 Exeter City / exeter
+3 Mansfield Town / mansfield
+3 Northampton Town / northampton
+3 Cambridge United / cambridge
+4 Shrewsbury Town / shrewsbury
+4 Stevenage
+4 Burton Albion / burton
+4 Crawley Town / crawley`},
+
+{ cat:'intl', q:"Name a country that won Olympic men's football gold", hint:'1992 to 2024', a:`
+1 Brazil
+1 Argentina
+1 Spain
+2 Mexico
+3 Nigeria
+3 Cameroon`},
+
+{ cat:'intl', q:'Name a country that has won the CONCACAF Gold Cup', hint:'1991 to 2025', a:`
+1 Mexico
+1 USA / united states / america / us
+4 Canada`},
+
+{ cat:'euro', q:'Name a club that has won the Europa Conference League', hint:'2022 to 2025', a:`
+1 Chelsea
+1 West Ham United / west ham
+2 Roma / as roma
+3 Olympiacos / olympiakos`},
+
+{ q:'Name a club Olivier Giroud has played for', hint:'Senior clubs, loans count', a:`
+1 Arsenal
+1 Chelsea
+1 AC Milan / milan
+2 LAFC / los angeles fc / los angeles football club
+2 Montpellier
+3 Lille / losc
+4 Tours
+5 Istres
+5 Grenoble`},
+
+{ q:'Name a club Gianluigi Buffon played for', hint:'Senior clubs', a:`
+1 Juventus / juve
+2 PSG / paris saint germain / paris saint-germain / paris
+2 Parma`},
+
+{ q:'Name a club Robert Lewandowski has played for', hint:'Senior clubs', a:`
+1 Bayern Munich / bayern / bayern munchen
+1 Barcelona / barca
+1 Borussia Dortmund / dortmund / bvb
+4 Lech Poznań / lech poznan / lech
+5 Znicz Pruszków / znicz / znicz pruszkow`},
+
+{ q:'Name a club Alexis Sánchez has played for', hint:'Loans count', a:`
+1 Arsenal
+1 Manchester United / man utd / man united / man u
+1 Barcelona / barca
+2 Inter Milan / inter / internazionale
+2 Udinese
+3 Marseille / olympique marseille / om
+3 Sevilla
+4 River Plate / river
+4 Colo-Colo / colo colo
+5 Cobreloa`},
+
+{ q:'Name a team David Moyes has managed', hint:'Head coach roles', a:`
+1 Everton
+1 Manchester United / man utd / man united / man u
+1 West Ham United / west ham
+2 Sunderland
+3 Real Sociedad / sociedad
+3 Preston North End / preston / pne`},
+
+{ q:'Name a team Mauricio Pochettino has managed', hint:'Clubs and national teams', a:`
+1 Tottenham Hotspur / tottenham / spurs
+1 Chelsea
+1 PSG / paris saint germain / paris saint-germain / paris
+2 Southampton
+2 USA / united states / america / us / usmnt
+4 Espanyol`},
+
+{ q:'Name a team Ange Postecoglou has managed', hint:'Senior clubs and national teams', a:`
+1 Tottenham Hotspur / tottenham / spurs
+1 Celtic
+2 Nottingham Forest / forest / nottm forest
+2 Australia
+3 Yokohama F. Marinos / yokohama / yokohama f marinos
+4 Melbourne Victory
+4 Brisbane Roar
+4 South Melbourne
+5 Panachaiki
+5 Whittlesea Zebras / whittlesea`},
 ];
 
 /* =========================================================
@@ -2730,7 +2849,7 @@ function resultCallout(r,kind,who){
   const w=who?who+' · ':'';
   if(kind==='saved')return [`■ ${w}NO SHOT ■`,'#8fa0b8'];
   if(kind==='miss')return [`✕ ${w}OFF TARGET ✕`,'#ff6b6b'];
-  return [`▼ ${w}${TIERS[kind].name.toUpperCase()} · +${TIERS[kind].pts}${r.bonus?' +10':''} ▼`,TIERS[kind].color];
+  return [`▼ ${w}${TIERS[kind].name.toUpperCase()} · +${TIERS[kind].pts}${r.bonus?' · +10 UNASSISTED':''} ▼`,TIERS[kind].color];
 }
 function skipReplays(){S.skipReplay=true;$('#callout').classList.remove('show');Scene.reset()}
 async function renderReveal(m){
@@ -2742,7 +2861,7 @@ async function renderReveal(m){
   $('#answerBar').style.display='none'; $('#status').textContent=''; $('#answeredStrip').innerHTML='';
   $('#results').innerHTML='';
   // worst shot first, best last; your own shot goes after others on equal points
-  const order=S.mode==='multi'?[...m.results].sort((a,b)=>(a.pts+a.bonus)-(b.pts+b.bonus)||((a.id===S.myId)-(b.id===S.myId))):(me?[me]:[]);
+  const order=me?[me]:[];   // only your own shot is animated
   const many=order.length>1;
   if(many){$('#nextBar').style.display='flex';$('#nextBtn').style.display='none';$('#skipBtn').style.display=''}
   for(let i=0;i<order.length;i++){
