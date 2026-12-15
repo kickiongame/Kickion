@@ -180,6 +180,8 @@
   .tagp.out{opacity:.45}
   .ansin.wrong{animation:shake .35s;border-color:#ff6b6b}
   @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .namerow:has(.badname){border-color:#ff6b6b}
+  #nameIn.wrong{animation:shake .35s}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:2px;
     padding:10px 14px;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--text);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -2818,7 +2820,45 @@ function show(id){
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
-function myName(){const n=$('#nameIn').value.trim().slice(0,16);if(n)localStorage.setItem('footillion-name',n);return n}
+/* ---------- name rules ---------- */
+const INHO_MSG='change the name chilly';
+const RUDE_MSG="that name's not allowed · pick a different one";
+// rude word roots matched anywhere in the squashed name
+const RUDE_ANY=['fuck','fuk','fck','shit','cunt','bitch','biatch','wank','twat','nigg','nigr','niga','faggot','retard','porn','penis','vagina','pussy','slut','whore','hitler','nazi','dildo','bollock','bellend','jizz','piss','spastic','tranny','rapist','paedo','pedophile','pedofile','molest','cocksuck','motherf','handjob','blowjob','boner','titties','testicle','scrotum','horny','orgasm','ejacul','masturb','clitoris','nonce','kkk','isis','incest','bastard','prick'];
+// words only blocked as a whole word / whole name (they hide inside real names)
+const RUDE_WORD=['ass','arse','dick','cock','cum','sex','anal','tit','tits','fag','rape','paki','spaz','knob','shag','crap','nude','naked','milf','boob','boobs','balls','nob','hoe','ho','thot','simp','pedo','perv','coon','gay','lesbo','homo','jew','chink','gook','wog','kys','die','kill','suicide','damn','turd','poo','poop','fart','vag','puss'];
+// real places/names that contain a rude root
+const NAME_OK=['scunthorpe','penistone','cockburn','shitake'];
+function squash(n,lToI){
+  let s=n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/9/g,'g');
+  if(lToI)s=s.replace(/l/g,'i');
+  return s;
+}
+function nameProblem(n){
+  n=String(n||'').trim(); if(!n)return null;
+  if(/인호/.test(n))return INHO_MSG;
+  for(const lToI of [false,true]){
+    const sq=squash(n,lToI), compact=sq.replace(/[^a-z]/g,''), dedup=compact.replace(/(.)\1+/g,'$1');
+    if(compact.includes('inho')||dedup.includes('inho'))return INHO_MSG;
+    if(lToI)continue;
+    let check=compact; NAME_OK.forEach(w=>{check=check.split(w).join('')});
+    let checkD=dedup; NAME_OK.forEach(w=>{checkD=checkD.split(w).join('')});
+    if(RUDE_ANY.some(w=>check.includes(w)||checkD.includes(w)))return RUDE_MSG;
+    const words=sq.split(/[^a-z]+/).filter(Boolean);
+    if(words.some(w=>RUDE_WORD.includes(w)||RUDE_WORD.includes(w.replace(/(.)\1+/g,'$1')))||RUDE_WORD.includes(compact))return RUDE_MSG;
+  }
+  return null;
+}
+// reads the name box; returns the name, '' if empty, or false if it's not allowed
+function getValidName(required){
+  const inp=$('#nameIn'), n=inp.value.trim().slice(0,16), p=nameProblem(n);
+  if(p){toast(p);inp.focus();inp.classList.remove('wrong');void inp.offsetWidth;inp.classList.add('wrong');return false}
+  if(!n&&required){toast('Enter your name first');inp.focus();return false}
+  if(n)localStorage.setItem('footillion-name',n);
+  return n;
+}
+function myName(){const n=getValidName(false);return n||''}
 const lite=()=>S.players.map(p=>({id:p.id,name:p.name,score:p.score,wins:p.wins|0,kit:p.kit}));
 
 
@@ -2876,9 +2916,10 @@ function myKit(){
    SOLO / HOST LOGIC  (solo = a lobby of one, no network)
    ========================================================= */
 function startSolo(){
+  const soloName=getValidName(false); if(soloName===false)return;
   leave(true);
   S.mode='solo'; S.isHost=true; S.myId='me';
-  S.players=[{id:'me',name:myName()||'You',score:0,kit:myKit()}];
+  S.players=[{id:'me',name:soloName||'You',score:0,kit:myKit()}];
   hostStartGame();
 }
 function broadcast(msg){
@@ -2958,7 +2999,7 @@ function playAgain(){
 function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('')}
 function needPeer(){if(typeof Peer==='undefined'){toast('Multiplayer needs an internet connection (PeerJS failed to load).');return false}return true}
 function createLobby(){
-  const name=myName(); if(!name){toast('Enter your name first');$('#nameIn').focus();return}
+  const name=getValidName(true); if(!name)return;
   if(!needPeer())return;
   leave(true);
   const code=genCode();
@@ -2985,6 +3026,7 @@ function hostOnData(conn,d){
     conns[conn.peer]=conn;
     S.players=S.players.filter(p=>p.id!==conn.peer);
     let name=String(d.name||'Player').slice(0,16)||'Player';
+    {const bad=nameProblem(name);if(bad){conn.send({t:'error',msg:bad});setTimeout(()=>conn.close(),400);return}}
     if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))name=name.slice(0,13)+' '+(S.players.length+1);
     S.players.push({id:conn.peer,name,score:0,wins:Math.max(0,Math.min(99999,d.wins|0)),kit:cleanKit(d.kit)});
     broadcastLobby();
@@ -3002,7 +3044,7 @@ function hostDrop(id){
   else if(S.phase==='question'){broadcast(answeredMsg());if(shooters().every(p=>p.id in S.answers))hostEndQuestion()}
 }
 function joinLobby(codeArg){
-  const name=myName(); if(!name){toast('Enter your name first');$('#nameIn').focus();return}
+  const name=getValidName(true); if(!name)return;
   const code=(codeArg||$('#codeIn').value).trim().toUpperCase();
   if(!/^[A-Z]{4}$/.test(code)){toast('Lobby codes are 4 letters');return}
   if(!needPeer())return;
@@ -3909,7 +3951,8 @@ const Scene=(()=>{
    ========================================================= */
 (function init(){
   $('#tierTable').innerHTML=Object.values(TIERS).map(t=>`<div class="tier"><b style="color:${t.color}">${t.pts}</b>${t.name.toLowerCase()}</div>`).join('');
-  $('#nameIn').value=localStorage.getItem('footillion-name')||'';
+  {const saved=localStorage.getItem('footillion-name')||'';$('#nameIn').value=nameProblem(saved)?'':saved;}
+  $('#nameIn').addEventListener('input',e=>{e.target.classList.toggle('badname',!!nameProblem(e.target.value))});
   $('#answerIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(false)});
   $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinLobby()});
   const j=new URLSearchParams(location.search).get('join'); if(j)$('#codeIn').value=j.toUpperCase().slice(0,4);
