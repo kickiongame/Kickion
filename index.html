@@ -54,7 +54,7 @@
   .how summary::-webkit-details-marker{display:none}
   .how summary:hover{color:var(--cyan)}
   .howbody{font-size:19px;color:#b6c8e0;padding:10px 14px;margin:6px 0}
-  .tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+  .tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
   .tier{border:1px solid var(--edge);padding:6px 4px;text-align:center;font-size:17px}
   .tier b{display:block;font-family:'Silkscreen',monospace;font-size:14px;font-weight:400}
   .namerow{display:flex;align-items:center;gap:14px;padding:8px 14px;margin:8px 0 10px}
@@ -183,6 +183,21 @@
   @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
   .namerow:has(.badname){border-color:#ff6b6b}
   #nameIn.wrong{animation:shake .35s}
+  .mpdive{margin-top:8px;border-color:var(--pink);box-shadow:0 0 18px rgba(255,92,138,.3),inset 0 0 14px rgba(255,92,138,.12)}
+  .mpdive:hover{box-shadow:0 0 28px rgba(255,92,138,.55),inset 0 0 14px rgba(255,92,138,.2)}
+  .homebottom .dive{padding:16px}
+  .joinrow{display:flex;gap:8px;justify-content:center}
+  .bigcodein{width:160px;font-size:30px;padding:8px}
+  .credit{margin-top:18px;text-align:center;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:3px;color:var(--muted)}
+  .support{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:center;gap:8px;text-decoration:none;
+    font-family:'Silkscreen',monospace;font-size:11px;letter-spacing:2px;color:#ffd34d;background:rgba(9,17,31,.93);
+    border:2px solid #ffd34d;padding:9px 14px;box-shadow:0 0 12px rgba(255,211,77,.3);transition:box-shadow .2s,transform .08s}
+  .support:hover{box-shadow:0 0 22px rgba(255,211,77,.6)}
+  .support:active{transform:scale(.96)}
+  .support .cup{font-size:18px;line-height:1}
+  body.ingame .support{display:none}
+  @media (max-width:560px){.support{font-size:9px;padding:7px 10px;left:8px;bottom:8px}.homebottom{bottom:calc(2vh + 46px)}}
+  @media (max-width:900px) and (min-width:561px){.homebottom{bottom:calc(3vh + 50px)}}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:2px;
     padding:10px 14px;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--text);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -216,14 +231,8 @@
     <div class="stats" id="statsRow"></div>
     <div class="namerow panel"><span class="lbl">player</span><input id="nameIn" maxlength="16" placeholder="your name…"></div>
     <button class="dive" onclick="startSolo()">▼ KICK OFF ▼</button>
-    <div class="homefoot">
-      <span class="lbl" id="bestLine"></span>
-      <div class="mp">
-        <button class="small" onclick="createLobby()">CREATE LOBBY +</button>
-        <input id="codeIn" class="codein" maxlength="4" placeholder="CODE">
-        <button class="small" onclick="joinLobby()">JOIN ►</button>
-      </div>
-    </div>
+    <button class="dive mpdive" onclick="openMultiplayer()">▼ MULTIPLAYER ▼</button>
+    <div class="homefoot"><span class="lbl" id="bestLine"></span></div>
   </div>
 </section>
 
@@ -292,6 +301,21 @@
   </div>
 </section>
 
+<!-- MULTIPLAYER -->
+<section class="screen" id="mpScr">
+  <div class="center-panel panel">
+    <div class="lbl pink">multiplayer</div>
+    <div class="lbl" style="margin:6px 0 14px">playing as <span class="cyan" id="mpName"></span></div>
+    <button class="dive" onclick="createLobby()">▼ CREATE A LOBBY ▼</button>
+    <div class="lbl" style="margin:16px 0 8px">or join a mate's lobby</div>
+    <div class="joinrow">
+      <input id="codeIn" class="codein bigcodein" maxlength="4" placeholder="CODE">
+      <button class="shoot" onclick="joinLobby()">JOIN ►</button>
+    </div>
+    <button class="small mt" onclick="backHome()">BACK</button>
+  </div>
+</section>
+
 <!-- HOW TO PLAY -->
 <section class="screen" id="howto">
   <div class="center-panel panel">
@@ -302,6 +326,7 @@
       <p>Wrong guess? It doesn't count, so <b>keep guessing</b>. But each wrong guess costs <span style="color:#ff6b6b">3 seconds</span>. Run out of time and the keeper saves it.</p>
       <p><span class="cyan">Multiplayer:</span> create a lobby, share the 4-letter code, and everyone answers at the same time. Be the only player to find your answer for <b>+10 unassisted</b>. Tied at the top? It goes to a <span class="goldtxt">golden goal</span>.</p>
       <p><span class="goldtxt">♛ Wins</span> unlock shirts and hats in the locker, and unlocking never spends your wins.</p>
+      <p class="credit">Game made by ohaffner</p>
     </div>
     <div class="mt"><button class="dive" onclick="backHome()">▼ GOT IT ▼</button></div>
   </div>
@@ -333,6 +358,7 @@
   </div>
 </section>
 
+<a class="support" id="supportBtn" href="https://buymeacoffee.com/kickion" target="_blank" rel="noopener noreferrer"><span class="cup">☕</span>Support us!</a>
 <div class="toast panel" id="toast"></div>
 
 <script>
@@ -366,7 +392,8 @@ const TIERS = {
   2:{name:'Header',       pts:25,  desc:'proper fan', color:'#7fe3ff'},
   3:{name:'Curler',       pts:50,  desc:'knows ball', color:'#8affc1'},
   4:{name:'Screamer',     pts:75,  desc:'deep cut',   color:'#ffb347'},
-  5:{name:'Bicycle Kick', pts:100, desc:'anorak',     color:'#ff5c8a'},
+  5:{name:'Bicycle Kick', pts:90,  desc:'anorak',     color:'#ff5c8a'},
+  6:{name:'One in a Kickion', pts:100, desc:'ultra rare', color:'#ffd34d'},
 };
 
 
@@ -416,14 +443,14 @@ const QUESTIONS = [
 5 Raymond Kopa / kopa
 5 Omar Sívori / sivori
 5 Josef Masopust
-5 Flórián Albert / florian albert
+6 Flórián Albert / florian albert
 5 Gianni Rivera
 5 Oleg Blokhin
 5 Allan Simonsen
-5 Igor Belanov
+6 Igor Belanov
 5 Jean-Pierre Papin / papin / jpp
 5 Matthias Sammer
-5 Luis Suárez (the Spanish one, 1960) / luis suarez / suarez / luis suarez miramontes`},
+6 Luis Suárez (the Spanish one, 1960) / luis suarez / suarez / luis suarez miramontes`},
 
 { q:'Name a club that has won the European Cup / Champions League', hint:'Any winner up to and including 2025', a:`
 1 Real Madrid / real / madrid
@@ -523,7 +550,7 @@ const QUESTIONS = [
 4 Juventus / juve
 4 West Brom / west bromwich albion / wba / west bromwich
 5 Shanghai Shenhua / shanghai / shenhua
-5 Mumbai City / mumbai`},
+6 Mumbai City / mumbai`},
 
 { q:"Name a country that has won the men's European Championship", hint:'Up to and including Euro 2024', a:`
 1 Spain
@@ -599,22 +626,22 @@ const QUESTIONS = [
 5 Zito
 5 Josef Masopust
 5 Nils Liedholm
-5 Agne Simonsson
+6 Agne Simonsson
 5 Zoltán Czibor / czibor
 5 Max Morlock
-5 Friaça / friaca
+6 Friaça / friaca
 5 Silvio Piola
-5 Gino Colaussi
+6 Gino Colaussi
 5 Pál Titkos / titkos
 5 György Sárosi / sarosi
 5 Raimundo Orsi
 5 Angelo Schiavio
-5 Antonín Puč / puc
+6 Antonín Puč / puc
 5 Guillermo Stábile / stabile
-5 Carlos Peucelle
-5 Pablo Dorado
+6 Carlos Peucelle
+6 Pablo Dorado
 5 Pedro Cea
-5 Santos Iriarte
+6 Santos Iriarte
 5 Héctor Castro / hector castro`},
 
 { q:'Name a club that has played in the Premier League', hint:'Any season, 1992/93 onwards', a:`
@@ -692,7 +719,7 @@ const QUESTIONS = [
 2 Roma / as roma
 3 Fenerbahçe / fenerbahce / fener
 3 Benfica
-5 União de Leiria / uniao de leiria / leiria / uniao leiria`},
+6 União de Leiria / uniao de leiria / leiria / uniao leiria`},
 
 { q:'Name a stadium that has hosted a Premier League match', hint:'Current or former grounds, any sponsor name', a:`
 1 Old Trafford
@@ -769,7 +796,7 @@ const QUESTIONS = [
 3 Juventus / juve
 3 Napoli
 4 Parma
-5 Reggiana`},
+6 Reggiana`},
 
 { q:'Name a country that has won the Africa Cup of Nations', hint:'Up to and including the 2023 edition', a:`
 1 Egypt
@@ -821,7 +848,7 @@ const QUESTIONS = [
 3 Burnley
 4 Norwich City / norwich
 5 Dulwich Hamlet / dulwich
-5 IFK Hässleholm / hassleholm / ifk hassleholm`},
+6 IFK Hässleholm / hassleholm / ifk hassleholm`},
 
 { q:'Name a club Romelu Lukaku has played for', hint:'Loans count', a:`
 1 Chelsea
@@ -846,7 +873,7 @@ const QUESTIONS = [
 1 LA Galaxy / galaxy / los angeles galaxy
 2 PSG / paris saint germain / paris saint-germain / paris
 3 AC Milan / milan
-5 Preston North End / preston / pne`},
+6 Preston North End / preston / pne`},
 
 { q:'Name a club Ronaldinho played for', hint:'Senior clubs', a:`
 1 Barcelona / barca
@@ -998,7 +1025,7 @@ const QUESTIONS = [
 4 Panathinaikos
 5 Real Valladolid / valladolid
 5 Osasuna
-5 Extremadura`},
+6 Extremadura`},
 
 { q:'Name a team Harry Redknapp has managed', hint:'Including national teams', a:`
 1 West Ham United / west ham
@@ -1008,7 +1035,7 @@ const QUESTIONS = [
 2 Queens Park Rangers / qpr
 3 Bournemouth
 3 Birmingham City / birmingham
-5 Jordan`},
+6 Jordan`},
 
 { q:'Name a team Claudio Ranieri has managed', hint:'Clubs and national teams', a:`
 1 Leicester City / leicester
@@ -1028,8 +1055,8 @@ const QUESTIONS = [
 3 Sampdoria
 3 Cagliari
 3 Greece
-5 Vigor Lamezia / lamezia
-5 Campania Puteolana / puteolana`},
+6 Vigor Lamezia / lamezia
+6 Campania Puteolana / puteolana`},
 
 { q:'Name a country that has won the Copa América', hint:'Up to and including 2024', a:`
 1 Argentina
@@ -1219,7 +1246,7 @@ const QUESTIONS = [
 4 Howard Wilkinson
 4 Peter Taylor
 4 Walter Winterbottom
-5 Joe Mercer`},
+6 Joe Mercer`},
 
 { q:'Name a club that has won the Bundesliga', hint:'1963/64 onwards', a:`
 1 Bayern Munich / bayern / bayern munchen
@@ -1299,7 +1326,7 @@ const QUESTIONS = [
 4 Daniel Amartey
 5 Nathan Dyer
 5 Andrej Kramarić / kramaric
-5 Yohan Benalouane
+6 Yohan Benalouane
 5 Nampalys Mendy`},
 
 { q:"Name a men's World Cup top scorer (outright or joint)", hint:'Leading scorer at any tournament, 1930–2022', people:true, a:`
@@ -1328,12 +1355,12 @@ const QUESTIONS = [
 4 Vavá / vava
 4 Leônidas / leonidas
 5 Ademir
-5 Oldřich Nejedlý / nejedly / oldrich nejedly
+6 Oldřich Nejedlý / nejedly / oldrich nejedly
 5 Guillermo Stábile / stabile
-5 Leonel Sánchez / leonel sanchez
-5 Flórián Albert / florian albert
-5 Valentin Ivanov
-5 Dražan Jerković / jerkovic / drazan jerkovic`},
+6 Leonel Sánchez / leonel sanchez
+6 Flórián Albert / florian albert
+6 Valentin Ivanov
+6 Dražan Jerković / jerkovic / drazan jerkovic`},
 
 { q:"Name a winner of the World Cup Golden Ball (best player)", hint:'1978 to 2022', people:true, a:`
 1 Lionel Messi / leo messi
@@ -1356,7 +1383,7 @@ const QUESTIONS = [
 3 Montreal Impact / montreal / cf montreal
 4 Guingamp / en avant guingamp
 4 Le Mans
-5 Phoenix Rising / phoenix`},
+6 Phoenix Rising / phoenix`},
 
 { q:"Name a club Samuel Eto'o played for", hint:'Loans count', a:`
 1 Barcelona / barca
@@ -1371,7 +1398,7 @@ const QUESTIONS = [
 4 Konyaspor
 4 Espanyol
 5 Leganés / leganes
-5 Qatar SC`},
+6 Qatar SC`},
 
 { q:'Name a club Michael Owen played for', hint:'Senior clubs', a:`
 1 Liverpool
@@ -1428,7 +1455,7 @@ const QUESTIONS = [
 3 Monaco / as monaco
 3 CSKA Sofia / cska
 4 PAOK
-5 Kerala Blasters / kerala`},
+6 Kerala Blasters / kerala`},
 
 { q:'Name a club Peter Schmeichel played for', hint:'Senior clubs', a:`
 1 Manchester United / man utd / man united / man u
@@ -1436,14 +1463,14 @@ const QUESTIONS = [
 2 Aston Villa / villa
 3 Sporting CP / sporting / sporting lisbon
 3 Brøndby / brondby
-5 Hvidovre`},
+6 Hvidovre`},
 
 { q:'Name a club Jamie Vardy has played for', hint:'Senior clubs, non-league included', a:`
 1 Leicester City / leicester
 3 Fleetwood Town / fleetwood
 3 Cremonese
 4 FC Halifax Town / halifax / halifax town
-5 Stocksbridge Park Steels / stocksbridge`},
+6 Stocksbridge Park Steels / stocksbridge`},
 
 { q:'Name a team Antonio Conte has managed', hint:'Clubs and national teams', a:`
 1 Chelsea
@@ -1478,7 +1505,7 @@ const QUESTIONS = [
 2 Leeds United / leeds
 4 Blackpool
 4 Notts County
-5 Limerick`},
+6 Limerick`},
 
 { q:'Name a team Roy Hodgson has managed', hint:'Clubs and national teams', a:`
 1 England
@@ -1500,7 +1527,7 @@ const QUESTIONS = [
 4 Neuchâtel Xamax / xamax / neuchatel xamax
 4 Örebro / orebro
 4 Bristol City
-5 Halmstad / halmstads bk`},
+6 Halmstad / halmstads bk`},
 
 { q:'Name a country that has won the AFC Asian Cup', hint:'Up to and including the 2023 edition', a:`
 1 Japan
@@ -1511,7 +1538,7 @@ const QUESTIONS = [
 2 Australia
 3 Iraq
 4 Kuwait
-5 Israel`},
+6 Israel`},
 
 { q:'Name a club that won the League Cup between 2000 and 2025', hint:'Any final in that span', a:`
 1 Liverpool
@@ -1590,7 +1617,7 @@ const QUESTIONS = [
 4 Russia
 4 Romania
 4 Yugoslavia
-5 Azerbaijan`},
+6 Azerbaijan`},
 
 { cat:'eng', q:'Name a club that won the Championship', hint:'2004/05 to 2024/25 (the Championship era)', a:`
 1 Leeds United / leeds
@@ -1731,7 +1758,7 @@ const QUESTIONS = [
 4 Portsmouth / pompey
 4 West Bromwich Albion / west brom / wba
 4 Huddersfield Town / huddersfield
-5 Preston North End / preston / pne
+6 Preston North End / preston / pne
 5 Sheffield United / sheff utd / sheffield utd`},
 
 { cat:'eng', q:"Name a Premier League club with 'City' in its name", hint:'Any season, 1992/93 onwards', a:`
@@ -1986,7 +2013,7 @@ const QUESTIONS = [
 4 Leandro Paredes / paredes
 4 Gonzalo Montiel / montiel
 4 Marcos Acuña / acuna
-5 Germán Pezzella / pezzella`},
+6 Germán Pezzella / pezzella`},
 
 { cat:'intl', q:"Name a player in Germany's starting XI for the 2014 World Cup final", hint:'Or one of the subs who came on', people:true, a:`
 1 Manuel Neuer / neuer
@@ -2213,7 +2240,7 @@ const QUESTIONS = [
 1 Arsenal
 3 Rennes / stade rennais
 4 Sparta Prague / sparta praha / sparta
-5 Chmel Blšany / blsany / chmel blsany`},
+6 Chmel Blšany / blsany / chmel blsany`},
 
 { q:'Name a club Patrick Vieira played for', hint:'Senior clubs', a:`
 1 Arsenal
@@ -2230,7 +2257,7 @@ const QUESTIONS = [
 3 Hamburg / hamburger sv / hsv
 3 Málaga / malaga
 4 Heerenveen
-5 Den Bosch / fc den bosch`},
+6 Den Bosch / fc den bosch`},
 
 { q:'Name a club Raheem Sterling has played for', hint:'Loans count', a:`
 1 Liverpool
@@ -2244,7 +2271,7 @@ const QUESTIONS = [
 2 Brighton & Hove Albion / brighton / brighton and hove albion
 3 Watford
 4 Sunderland
-5 Preston North End / preston / pne`},
+6 Preston North End / preston / pne`},
 
 { q:'Name a club Kevin Phillips played for', hint:'Senior clubs, non-league included', a:`
 1 Sunderland
@@ -2256,7 +2283,7 @@ const QUESTIONS = [
 3 Crystal Palace / palace
 3 Watford
 4 Leicester City / leicester
-5 Baldock Town / baldock`},
+6 Baldock Town / baldock`},
 
 { q:'Name a club Joe Cole played for', hint:'Loans count', a:`
 1 Chelsea
@@ -2265,7 +2292,7 @@ const QUESTIONS = [
 3 Aston Villa / villa
 3 Lille / losc
 4 Coventry City / coventry
-5 Tampa Bay Rowdies / tampa bay / rowdies`},
+6 Tampa Bay Rowdies / tampa bay / rowdies`},
 
 { q:'Name a club Cesc Fàbregas played for', hint:'Senior clubs', a:`
 1 Arsenal
@@ -2356,7 +2383,7 @@ const QUESTIONS = [
 3 Bruce Rioch / rioch
 3 Freddie Ljungberg / ljungberg
 4 Stewart Houston / houston
-5 Pat Rice`},
+6 Pat Rice`},
 
 { cat:'eng', q:'Name a club that won the FA Cup in the 1980s', hint:'1980 to 1989 finals', a:`
 1 Manchester United / man utd / man united / man u
@@ -2420,7 +2447,7 @@ const QUESTIONS = [
 2 Montpellier
 3 Lille / losc
 4 Tours
-5 Istres
+6 Istres
 5 Grenoble`},
 
 { q:'Name a club Gianluigi Buffon played for', hint:'Senior clubs', a:`
@@ -2433,7 +2460,7 @@ const QUESTIONS = [
 1 Barcelona / barca
 1 Borussia Dortmund / dortmund / bvb
 4 Lech Poznań / lech poznan / lech
-5 Znicz Pruszków / znicz / znicz pruszkow`},
+6 Znicz Pruszków / znicz / znicz pruszkow`},
 
 { q:'Name a club Alexis Sánchez has played for', hint:'Loans count', a:`
 1 Arsenal
@@ -2445,7 +2472,7 @@ const QUESTIONS = [
 3 Sevilla
 4 River Plate / river
 4 Colo-Colo / colo colo
-5 Cobreloa`},
+6 Cobreloa`},
 
 { q:'Name a team David Moyes has managed', hint:'Head coach roles', a:`
 1 Everton
@@ -2472,8 +2499,8 @@ const QUESTIONS = [
 4 Melbourne Victory
 4 Brisbane Roar
 4 South Melbourne
-5 Panachaiki
-5 Whittlesea Zebras / whittlesea`},
+6 Panachaiki
+6 Whittlesea Zebras / whittlesea`},
 
 { cat:'eng', q:'Name a club that played in the 2024/25 League Two', hint:'Any of the 24', a:`
 1 Bradford City / bradford
@@ -2770,7 +2797,7 @@ const QUESTIONS = [
 3 Valencia
 4 Spartak Moscow / spartak
 4 Almería / almeria
-5 Lorca Deportiva / lorca`},
+6 Lorca Deportiva / lorca`},
 
 { q:'Name a team Brendan Rodgers has managed', hint:'Up to 2025', a:`
 1 Liverpool
@@ -2779,6 +2806,197 @@ const QUESTIONS = [
 2 Swansea City / swansea
 3 Reading
 4 Watford`},
+
+{ cat:'eng', q:'Name a club that won the FA Cup in the 1960s', hint:'1960 to 1969 finals', a:`
+1 Liverpool
+1 Manchester United / man utd / man united / man u
+1 Tottenham Hotspur / tottenham / spurs
+2 Everton
+2 West Ham United / west ham
+2 Manchester City / man city
+3 Wolverhampton Wanderers / wolves / wolverhampton
+4 West Bromwich Albion / west brom / wba`},
+
+{ cat:'eng', q:'Name a club that won the League Cup in the 1980s', hint:'1980 to 1989 finals', a:`
+1 Liverpool
+2 Arsenal
+2 Nottingham Forest / forest / nottm forest
+3 Wolverhampton Wanderers / wolves / wolverhampton
+3 Norwich City / norwich
+4 Luton Town / luton
+5 Oxford United / oxford`},
+
+{ cat:'eng', q:'Name a club that won the Community Shield', hint:'2000 to 2025', a:`
+1 Manchester United / man utd / man united / man u
+1 Arsenal
+1 Chelsea
+1 Liverpool
+1 Manchester City / man city
+3 Leicester City / leicester
+3 Crystal Palace / palace`},
+
+{ cat:'eng', q:'Name a club that won League One', hint:'Champions, 2014/15 to 2024/25', a:`
+1 Birmingham City / birmingham
+1 Sheffield United / sheff utd / sheffield utd
+2 Wigan Athletic / wigan
+2 Coventry City / coventry
+2 Portsmouth / pompey
+2 Luton Town / luton
+3 Bristol City
+3 Hull City / hull
+3 Plymouth Argyle / plymouth`},
+
+{ cat:'eng', q:'Name a club that won League Two', hint:'Champions, 2014/15 to 2024/25', a:`
+1 Portsmouth / pompey
+2 Stockport County / stockport
+2 Lincoln City / lincoln
+2 Doncaster Rovers / doncaster
+2 Leyton Orient / orient
+3 Swindon Town / swindon
+3 Northampton Town / northampton
+3 Accrington Stanley / accrington
+3 Cheltenham Town / cheltenham
+3 Forest Green Rovers / forest green
+4 Burton Albion / burton`},
+
+{ cat:'eng', q:'Name a club in the 2025/26 Premier League', hint:'Any of the 20', a:`
+1 Arsenal
+1 Liverpool
+1 Manchester City / man city
+1 Manchester United / man utd / man united / man u
+1 Chelsea
+1 Tottenham Hotspur / tottenham / spurs
+2 Newcastle United / newcastle
+2 Aston Villa / villa
+2 West Ham United / west ham
+2 Everton
+2 Leeds United / leeds
+2 Sunderland
+2 Nottingham Forest / forest / nottm forest
+2 Brighton & Hove Albion / brighton / brighton and hove albion
+2 Crystal Palace / palace
+3 Wolverhampton Wanderers / wolves / wolverhampton
+3 Fulham
+3 Bournemouth
+3 Brentford
+3 Burnley`},
+
+{ cat:'eng', q:'Name a club in the 2025/26 Championship', hint:'Any of the 24', a:`
+1 Leicester City / leicester
+1 Southampton
+1 Ipswich Town / ipswich
+1 Wrexham
+2 Sheffield United / sheff utd / sheffield utd
+2 Birmingham City / birmingham
+2 Middlesbrough / boro
+2 West Bromwich Albion / west brom / wba
+2 Norwich City / norwich
+2 Coventry City / coventry
+2 Stoke City / stoke
+2 Watford
+2 Swansea City / swansea
+3 Derby County / derby
+3 Charlton Athletic / charlton
+3 Hull City / hull
+3 Millwall
+3 Sheffield Wednesday / sheff wed / wednesday
+3 Blackburn Rovers / blackburn
+3 Bristol City
+3 Queens Park Rangers / qpr
+3 Preston North End / preston / pne
+3 Portsmouth / pompey
+4 Oxford United / oxford`},
+
+{ cat:'eng', q:'Name a North West club that has played in the Premier League', hint:'Lancashire, Merseyside & Greater Manchester', a:`
+1 Manchester United / man utd / man united / man u
+1 Liverpool
+1 Manchester City / man city
+1 Everton
+2 Burnley
+2 Blackburn Rovers / blackburn
+2 Bolton Wanderers / bolton
+3 Wigan Athletic / wigan
+4 Blackpool
+5 Oldham Athletic / oldham`},
+
+{ cat:'eng', q:'Name a Yorkshire club that has played in the Premier League', hint:'Any season, 1992/93 onwards', a:`
+1 Leeds United / leeds
+2 Sheffield United / sheff utd / sheffield utd
+2 Sheffield Wednesday / sheff wed / wednesday
+2 Hull City / hull
+2 Middlesbrough / boro
+3 Huddersfield Town / huddersfield
+4 Bradford City / bradford
+5 Barnsley`},
+
+{ cat:'eng', q:'Name a Midlands club that has played in the Premier League', hint:'East or West Midlands, 1992/93 onwards', a:`
+1 Aston Villa / villa
+1 Wolverhampton Wanderers / wolves / wolverhampton
+1 Leicester City / leicester
+1 Nottingham Forest / forest / nottm forest
+2 West Bromwich Albion / west brom / wba
+2 Birmingham City / birmingham
+2 Stoke City / stoke
+3 Derby County / derby
+3 Coventry City / coventry`},
+
+{ cat:'eng', q:'Name an English club that has won a major European trophy', hint:"Champions League / European Cup, UEFA Cup / Europa League, Cup Winners' Cup or Conference League", a:`
+1 Liverpool
+1 Manchester United / man utd / man united / man u
+1 Chelsea
+1 Manchester City / man city
+1 Tottenham Hotspur / tottenham / spurs
+2 Arsenal
+2 Aston Villa / villa
+2 Nottingham Forest / forest / nottm forest
+2 West Ham United / west ham
+3 Everton
+4 Ipswich Town / ipswich`},
+
+{ cat:'eng', q:"Name a stadium with 'Road' in its name that has hosted Premier League football", hint:'Current or former grounds', a:`
+1 Elland Road
+2 Carrow Road
+2 Vicarage Road
+2 Portman Road
+2 Kenilworth Road
+2 Maine Road
+3 Loftus Road
+4 Highfield Road
+4 Bloomfield Road`},
+
+{ cat:'eng', q:'Name a team Neil Warnock has managed', hint:'Senior clubs, non-league included', a:`
+1 Sheffield United / sheff utd / sheffield utd
+1 Crystal Palace / palace
+1 Cardiff City / cardiff
+2 Queens Park Rangers / qpr
+2 Leeds United / leeds
+2 Middlesbrough / boro
+2 Huddersfield Town / huddersfield
+3 Notts County
+3 Plymouth Argyle / plymouth
+3 Rotherham United / rotherham
+3 Aberdeen
+4 Oldham Athletic / oldham
+4 Bury
+5 Torquay United / torquay
+5 Scarborough
+6 Gainsborough Trinity / gainsborough
+6 Burton Albion / burton`},
+
+{ cat:'eng', q:'Name an English Football League club with a bird in its nickname', hint:'e.g. The Magpies · 2025/26 EFL clubs only', a:`
+1 Newcastle United / newcastle / magpies
+1 Crystal Palace / palace / eagles
+1 Brighton & Hove Albion / brighton / seagulls
+2 Norwich City / norwich / canaries
+2 Swansea City / swansea / swans
+2 Cardiff City / cardiff / bluebirds
+2 Sheffield Wednesday / sheff wed / wednesday / owls
+3 Bristol City / robins
+3 Swindon Town / swindon
+3 Cheltenham Town / cheltenham
+3 Notts County
+3 West Bromwich Albion / west brom / wba / throstles
+4 Bradford City / bradford / bantams`},
 ];
 
 /* =========================================================
@@ -2836,6 +3054,7 @@ let peer=null, conns={}, hostConn=null;
 function show(id){
   document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
   document.body.classList.toggle('homecam',id==='home');
+  document.body.classList.toggle('ingame',id==='game');
   if(id!=='game'){$('#callout').classList.remove('show')}
   if(id==='home'){try{Scene.reset()}catch(e){}}
 }
@@ -3003,7 +3222,7 @@ function hostNext(){
   // tied at the top? sudden-death golden goal (up to 3)
   if(S.mode==='multi'&&S.players.length>=2){
     const pool=shooters(), mx=Math.max(...pool.map(p=>p.score)), tied=pool.filter(p=>p.score===mx);
-    if(tied.length>1&&S.goldenCount<3){S.goldenCount++;S.golden=tied.map(p=>p.id);hostGoldenQuestion();return}
+    if(tied.length>1&&S.goldenCount<50){S.goldenCount++;S.golden=tied.map(p=>p.id);hostGoldenQuestion();return}
   }
   S.phase='final';
   if(S.mode==='multi'&&S.players.length>=2){const mx=Math.max(...S.players.map(p=>p.score));S.players.forEach(p=>{if(p.score===mx)p.wins=(p.wins|0)+1})}
@@ -3146,6 +3365,10 @@ function copyInvite(){
   navigator.clipboard?.writeText(url).then(()=>toast('invite link copied'),()=>toast(url));
 }
 function openScreen(id){show(id)}
+function openMultiplayer(){
+  const name=getValidName(true); if(!name)return;
+  $('#mpName').textContent=name; show('mpScr'); setTimeout(()=>$('#codeIn').focus(),80);
+}
 function backHome(){show('home');renderBest()}
 function copyCode(){navigator.clipboard?.writeText(S.code).then(()=>toast('Code copied: '+S.code),()=>toast('Code: '+S.code))}
 
@@ -3324,7 +3547,7 @@ async function renderReveal(m){
     if(i<order.length-1&&!S.skipReplay)await new Promise(res=>setTimeout(res,300));
   }
   if(tok!==S.replayTok)return;
-  $('#skipBtn').style.display='none';
+  $('#skipBtn').style.display='none'; $('#callout').classList.remove('show');
   if(me&&!m.golden&&m.qNum<=S.total)S.myShots[m.qNum-1]=me.tier||0;
   renderSquares(-1);
   if(me){
@@ -3344,7 +3567,7 @@ async function renderReveal(m){
       <div class="pts" style="color:${r.tier?TIERS[r.tier].color:'#6f7f95'}">+${r.pts+r.bonus}</div>
     </div>`).join('')+
     `<details class="boardsum"><summary class="lbl">► every answer on the board</summary><div class="board">${
-      [5,4,3,2,1].map(t=>{
+      [6,5,4,3,2,1].map(t=>{
         const list=q.answers.map((a,i)=>({a,i})).filter(x=>x.a.tier===t);
         if(!list.length)return '';
         return `<div class="trow"><span class="tl" style="color:${TIERS[t].color}">${TIERS[t].name} · ${TIERS[t].pts}</span>${list.map(x=>`<span class="chip ${picked.has(x.i)?'picked':''}">${esc(x.a.name)}</span>`).join(' · ')}</div>`;
@@ -3634,10 +3857,10 @@ const Scene=(()=>{
     c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.arc(B.x+B.r*.25,B.y+B.r*.25,B.r*.8,0,7); c.fill();
     c.globalAlpha=1;
   }
-  const TRAILS={streak:['#ffffff'],cyan:['#7fe3ff','#d4f7ff'],fire:['#ff8a1c','#ffd34d','#ff4a1a'],plasma:['#ff5c8a','#7fe3ff','#ffffff','#c084ff']};
+  const TRAILS={gold:['#ffd34d','#ffffff','#ffb347'],streak:['#ffffff'],cyan:['#7fe3ff','#d4f7ff'],fire:['#ff8a1c','#ffd34d','#ff4a1a'],plasma:['#ff5c8a','#7fe3ff','#ffffff','#c084ff']};
   function drawTrail(){
     const tr=st.anim&&st.anim.cfg.trail; if(!tr||st.hist.length<2)return;
-    const cols=TRAILS[tr],n=st.hist.length,big=tr==='fire'||tr==='plasma';
+    const cols=TRAILS[tr],n=st.hist.length,big=tr==='fire'||tr==='plasma'||tr==='gold';
     c.globalCompositeOperation='lighter'; c.lineCap='round';
     for(let i=1;i<n;i++){
       const a=st.hist[i-1],p=st.hist[i],f=i/n;
@@ -3649,9 +3872,9 @@ const Scene=(()=>{
   }
   function drawGlow(){
     const A=st.anim; if(!A||!A.inFlight)return;
-    const tr=A.cfg.trail; if(tr!=='fire'&&tr!=='plasma'&&tr!=='cyan')return;
+    const tr=A.cfg.trail; if(tr!=='fire'&&tr!=='plasma'&&tr!=='cyan'&&tr!=='gold')return;
     const B=st.ball,R=B.r*(tr==='cyan'?3.5:6);
-    const col=tr==='fire'?'255,140,40':tr==='cyan'?'127,227,255':(Math.floor(st.t/70)%2?'255,92,138':'127,227,255');
+    const col=tr==='gold'?'255,211,77':tr==='fire'?'255,140,40':tr==='cyan'?'127,227,255':(Math.floor(st.t/70)%2?'255,92,138':'127,227,255');
     const g=c.createRadialGradient(B.x,B.y,0,B.x,B.y,R);
     g.addColorStop(0,`rgba(${col},.65)`); g.addColorStop(1,`rgba(${col},0)`);
     c.globalCompositeOperation='lighter'; c.fillStyle=g; c.fillRect(B.x-R,B.y-R,R*2,R*2); c.globalCompositeOperation='source-over';
@@ -3668,12 +3891,16 @@ const Scene=(()=>{
   }
   function emitTrail(type,k){
     const B=st.ball;
-    const n=Math.max(1,Math.round(({fire:9,plasma:10,spark:2,smoke:1,dust:1})[type]*k));
+    const n=Math.max(1,Math.round(({fire:9,plasma:10,gold:12,spark:2,smoke:1,dust:1})[type]*k));
     for(let i=0;i<n;i++){
       if(type==='fire'){
         emit({kind:'fire',add:true,x:B.x+rand(-.8,.8)*B.r,y:B.y+rand(-.8,.8)*B.r,vx:rand(-.25,.25),vy:rand(-.8,-.1),life:rand(16,32),max:32,size:rand(2,4.4)*B.r/3});
         if(Math.random()<.35)emit({kind:'smoke',col:'60,60,70',x:B.x,y:B.y,vx:rand(-.15,.15),vy:rand(-.5,-.2),life:rand(30,55),max:55,size:rand(2,4)});
         if(Math.random()<.3)emit({kind:'spark',add:true,col:'#ffe066',x:B.x,y:B.y,vx:rand(-1,1),vy:rand(-1.3,.2),g:.05,life:rand(10,22),max:22,size:1});
+      }else if(type==='gold'){
+        emit({kind:'plasma',add:true,cols:['#ffffff','#fff1b8','#ffd34d','#a07a10'],
+          x:B.x+rand(-.9,.9)*B.r,y:B.y+rand(-.9,.9)*B.r,vx:rand(-.4,.4),vy:rand(-.6,.2),life:rand(18,34),max:34,size:rand(1.8,4)*B.r/3});
+        if(Math.random()<.5)emit({kind:'spark',add:true,col:Math.random()<.6?'#ffd34d':'#ffffff',x:B.x,y:B.y,vx:rand(-2,2),vy:rand(-2,1.2),drag:.92,life:rand(10,18),max:18,size:1});
       }else if(type==='plasma'){
         const pink=Math.random()<.5;
         emit({kind:'plasma',add:true,cols:pink?['#ffffff','#ffc2d6','#ff5c8a','#9a2a5a']:['#ffffff','#d4f7ff','#7fe3ff','#2a5a9a'],
@@ -3730,6 +3957,8 @@ const Scene=(()=>{
        kp:{dir:-1,dist:.58,h:.55,delay:250,dur:480}},
     5:{u:.93,v:.9,arc:.14,curl:-.1,dur:640,ease:t=>t*t*.4+t*.6,trail:'plasma',emit:'plasma',spin:30,goal:true,net:2.2,shake:8,pre:'toss',slow:true,
        kp:{dir:1,dist:.62,h:.6,delay:320,dur:500}},
+    6:{u:.07,v:.93,arc:.16,curl:.1,dur:700,ease:t=>t*t*.4+t*.6,trail:'gold',emit:'gold',spin:36,goal:true,net:2.6,shake:10,pre:'toss',slow:true,
+       kp:{dir:-1,dist:.62,h:.6,delay:320,dur:500}},
     miss:{u:.74,v:2.2,arc:.1,curl:.05,dur:620,ease:lin,trail:null,emit:'smoke',spin:12,goal:false,
        kp:{dir:1,dist:.1,h:.08,delay:260,dur:380}},
     saved:{u:.5,v:.4,arc:.04,curl:0,dur:1150,ease:eo,trail:null,emit:null,spin:4,goal:false,save:true,kp:null},
@@ -3916,10 +4145,11 @@ const Scene=(()=>{
           const tier=A.kind;
           netImpulse(B.x,B.y,cfg.net);
           st.cheer=.55+tier*.09; st.shake=cfg.shake||1;
-          st.board={text:tier===5?'TOP BINS':tier===4?'WHAT A HIT':'GOAL',color:TIERS[tier].color,until:st.t+2600};
+          st.board={text:tier===6?'ONE IN A KICKION':tier===5?'TOP BINS':tier===4?'WHAT A HIT':'GOAL',color:TIERS[tier].color,until:st.t+2600};
           ring(B.x,B.y,TIERS[tier].color,G.gh*.3);
           if(tier===3)burst(B.x,B.y,'spark',22,1.3,['#7fe3ff','#ffffff']);
           if(tier===4){burst(B.x,B.y,'fire',50,1.8,[]);confetti(90);st.flash=.18;st.flashCol='#ffb347'}
+          if(tier===6){burst(B.x,B.y,'plasma',110,2.8,['#ffffff','#ffd34d','#fff1b8','#ffb347']);confetti(380);st.flash=.75;st.flashCol='#fff3c4';ring(B.x,B.y,'#ffd34d',G.gh*.7,34);ring(B.x,B.y,'#ffffff',G.gh*.45,26)}
           if(tier===5){burst(B.x,B.y,'plasma',80,2.4,['#ffffff','#ff5c8a','#7fe3ff','#c084ff']);confetti(260);st.flash=.6;st.flashCol='#ffffff';ring(B.x,B.y,'#ffffff',G.gh*.6,30)}
           A.onImpact&&A.onImpact();
         });
@@ -3964,7 +4194,7 @@ const Scene=(()=>{
         if(cfg.save&&te>fe-320){K.pose='catch';K.x*=.9;K.y=te>fe?-Math.abs(Math.sin((te-fe)/120))*2*Math.exp(-(te-fe)/300):0}
       }
     }
-    const end=fe+(cfg.goal?(A.kind===5?1900:1500):1150);
+    const end=fe+(cfg.goal?(A.kind>=5?1900:1500):1150);
     if(te>end&&!A.resolved){A.resolved=true;st.slow=1;A.res()}
   }
 
@@ -4025,7 +4255,8 @@ const Scene=(()=>{
   $('#nameIn').addEventListener('input',e=>{e.target.classList.toggle('badname',!!nameProblem(e.target.value))});
   $('#answerIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(false)});
   $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinLobby()});
-  const j=new URLSearchParams(location.search).get('join'); if(j)$('#codeIn').value=j.toUpperCase().slice(0,4);
+  const j=new URLSearchParams(location.search).get('join');
+  if(j){$('#codeIn').value=j.toUpperCase().slice(0,4);if($('#nameIn').value.trim()&&!nameProblem($('#nameIn').value))openMultiplayer();else toast('enter your name, then press MULTIPLAYER to join '+j.toUpperCase().slice(0,4))}
   renderBest(); renderSettings($('#homeSettings'),true); renderTagline(); Scene.setKit(myKit());
 })();
 function getStats(){try{return Object.assign({played:0,wins:0,solo:0},JSON.parse(localStorage.getItem('footillion-stats')||'{}'))}catch(e){return {played:0,wins:0,solo:0}}}
