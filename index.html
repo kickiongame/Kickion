@@ -148,6 +148,25 @@
   .segb:disabled{cursor:default;opacity:.55}.segb.on:disabled{opacity:1}
   .segb:not(:disabled):hover{color:var(--cyan)}
   .settings{text-align:left}
+  .sethead{font-family:'Silkscreen',monospace;font-size:11px;letter-spacing:2px;color:var(--text);margin:14px 0 6px;text-transform:uppercase}
+  .sethead small{font-family:'VT323',monospace;font-size:16px;letter-spacing:0;color:var(--muted);text-transform:none;margin-left:6px}
+  .seg.big .segb{font-size:11px;padding:9px 14px;flex:1;min-width:56px}
+  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .modeb{min-width:0;width:auto;display:flex;align-items:center;gap:8px;text-align:left;background:rgba(9,17,31,.92);border:2px solid var(--edge);padding:9px 10px;color:var(--text);cursor:pointer;font:inherit}
+  .modeb .mi{font-size:22px;line-height:1}
+  .modeb .mt2{display:block;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:1px;line-height:1.3}
+  .modeb .mc{display:block;white-space:nowrap;font-family:'VT323',monospace;font-size:16px;color:var(--muted)}
+  .modeb.on{border-color:var(--cyan);background:rgba(127,227,255,.12);box-shadow:0 0 10px rgba(127,227,255,.35)}
+  .modeb.on .mt2{color:var(--cyan)}
+  .modeb.new .mt2:after{content:' NEW';color:var(--pink);font-size:8px}
+  .modeb:not(:disabled):hover{border-color:var(--cyan)}
+  .modeb:disabled{cursor:default;opacity:.5}.modeb.on:disabled{opacity:1}
+  .diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .diffs .mc{font-size:14px;line-height:1.1;white-space:normal}
+  @media (max-width:520px){.modeb{padding:8px 7px;gap:6px}.modeb .mi{font-size:18px}.modeb .mt2{font-size:8.5px;letter-spacing:.5px}.modeb .mc{font-size:15px}.modes .modeb.new .mt2:after{display:block;content:'NEW'}}
+  .diffs .modeb{justify-content:center;text-align:center;flex-direction:column;gap:2px}
+  .modeb.d-easy .mt2{color:#7dff9a}.modeb.d-normal .mt2{color:#ffd65a}.modeb.d-hard .mt2{color:#ff6b6b}
+  .modeb.d-easy.on{border-color:#7dff9a}.modeb.d-normal.on{border-color:#ffd65a}.modeb.d-hard.on{border-color:#ff6b6b}
   .goldlbl{color:#ffd34d!important}
   .goldtxt{color:#ffd34d;text-shadow:0 0 6px rgba(255,211,77,.5)}
   .prompt.goldpanel{border-color:#c9a227;box-shadow:0 0 18px rgba(255,211,77,.25)}
@@ -1719,7 +1738,7 @@ const QUESTIONS = [
 3 Charlton Athletic / charlton
 6 Wimbledon`},
 
-{ cat:'eng', q:'Name a club promoted from the National League into the Football League', hint:'Promoted 2015 to 2026 · non-league graduates', a:`
+{ cat:'nl', diff:'easy', q:'Name a club promoted from the National League into the Football League', hint:'Promoted 2015 to 2026 · non-league graduates', a:`
 1 Wrexham
 2 York City / york
 2 Rochdale
@@ -3775,6 +3794,279 @@ const QUESTIONS = [
 2 Nottingham Forest / forest / nottm forest
 3 Portsmouth / pompey
 6 Middlesbrough / boro`},
+
+{ cat:'nl', diff:'easy', q:'Name a club that won the National League title', hint:'Champions, 2010/11 to 2024/25', a:`
+1 Wrexham
+2 Stockport County / stockport
+2 Chesterfield
+2 Barnet
+2 Luton Town / luton
+3 Lincoln City / lincoln
+3 Leyton Orient / orient
+3 Crawley Town / crawley
+4 Sutton United / sutton
+4 Cheltenham Town / cheltenham
+4 Mansfield Town / mansfield
+4 Fleetwood Town / fleetwood
+5 Barrow
+6 Macclesfield Town / macclesfield`},
+
+{ cat:'nl', diff:'normal', q:'Name a club that played in a National League play-off final', hint:'Winners or losers, 2010 to 2025', a:`
+1 Notts County
+2 Oldham Athletic / oldham
+2 Southend United / southend
+2 Grimsby Town / grimsby
+2 Wrexham
+2 Luton Town / luton
+2 Chesterfield
+3 Bromley
+3 Tranmere Rovers / tranmere
+3 Salford City / salford
+3 Hartlepool United / hartlepool
+3 Bristol Rovers
+3 Oxford United / oxford
+3 AFC Wimbledon / wimbledon
+3 York City / york
+3 Cambridge United / cambridge
+3 Newport County / newport
+4 Forest Green Rovers / forest green
+4 Harrogate Town / harrogate
+4 Solihull Moors / solihull
+4 Torquay United / torquay
+4 Boreham Wood
+5 AFC Fylde / fylde
+6 Gateshead`},
+
+{ cat:'nl', diff:'normal', q:'Name a club that won the FA Trophy', hint:'Finals from 2010 to 2026', a:`
+1 Wrexham
+2 York City / york
+2 Southend United / southend
+2 Aldershot Town / aldershot
+2 Bromley
+3 FC Halifax Town / halifax / halifax town
+3 Gateshead
+3 Cambridge United / cambridge
+3 Harrogate Town / harrogate
+4 Darlington
+4 Barrow
+4 AFC Fylde / fylde
+4 Hornchurch / afc hornchurch
+5 Brackley Town / brackley
+6 North Ferriby United / north ferriby`},
+
+{ cat:'nl', diff:'hard', q:'Name a club relegated from League Two into the National League', hint:'Relegated 2010 to 2025', a:`
+1 Oldham Athletic / oldham
+2 Notts County
+2 Leyton Orient / orient
+2 Southend United / southend
+2 Grimsby Town / grimsby
+2 Hartlepool United / hartlepool
+2 Rochdale
+3 Bristol Rovers
+3 Tranmere Rovers / tranmere
+3 Chesterfield
+3 Yeovil Town / yeovil
+3 Scunthorpe United / scunthorpe
+3 Forest Green Rovers / forest green
+3 Carlisle United / carlisle
+3 Morecambe
+4 Stockport County / stockport
+4 Lincoln City / lincoln
+4 Sutton United / sutton
+4 Barnet
+4 Torquay United / torquay
+4 York City / york
+4 Cheltenham Town / cheltenham
+5 Macclesfield Town / macclesfield
+5 Aldershot Town / aldershot
+5 Dagenham & Redbridge / dagenham / dagenham and redbridge
+5 Hereford United / hereford
+6 Darlington`},
+
+{ cat:'nl', diff:'hard', q:'Name a club that played in the 2024/25 National League', hint:'Any of the 24', a:`
+1 Oldham Athletic / oldham
+2 Barnet
+2 York City / york
+2 Southend United / southend
+2 Rochdale
+2 Hartlepool United / hartlepool
+2 Forest Green Rovers / forest green
+3 Sutton United / sutton
+3 Yeovil Town / yeovil
+3 Woking
+3 Aldershot Town / aldershot
+3 Dagenham & Redbridge / dagenham / dagenham and redbridge
+3 FC Halifax Town / halifax / halifax town
+3 Gateshead
+4 Altrincham
+4 Wealdstone
+4 Solihull Moors / solihull
+4 Eastleigh
+4 Ebbsfleet United / ebbsfleet
+4 Maidenhead United / maidenhead
+4 Tamworth
+5 AFC Fylde / fylde
+5 Boston United / boston
+6 Braintree Town / braintree`},
+
+{ cat:'nl', diff:'hard', q:'Name a club that played in the 2023/24 National League', hint:'Any of the 24', a:`
+1 Chesterfield
+2 Oldham Athletic / oldham
+2 Barnet
+2 Bromley
+2 Southend United / southend
+2 Hartlepool United / hartlepool
+2 York City / york
+2 Rochdale
+3 Solihull Moors / solihull
+3 Gateshead
+3 Woking
+3 Aldershot Town / aldershot
+3 FC Halifax Town / halifax / halifax town
+3 Dagenham & Redbridge / dagenham / dagenham and redbridge
+4 Altrincham
+4 Wealdstone
+4 Eastleigh
+4 Kidderminster Harriers / kidderminster
+4 Boreham Wood
+4 Ebbsfleet United / ebbsfleet
+4 Maidenhead United / maidenhead
+5 AFC Fylde / fylde
+5 Dorking Wanderers / dorking
+6 Oxford City`},
+
+{ cat:'nl', diff:'hard', q:'Name a club that played in the 2022/23 National League', hint:'Any of the 24', a:`
+1 Wrexham
+1 Notts County
+2 Chesterfield
+2 Oldham Athletic / oldham
+2 Southend United / southend
+2 Barnet
+2 Bromley
+2 York City / york
+2 Scunthorpe United / scunthorpe
+3 Yeovil Town / yeovil
+3 Torquay United / torquay
+3 Boreham Wood
+3 Woking
+3 Solihull Moors / solihull
+3 Aldershot Town / aldershot
+3 FC Halifax Town / halifax / halifax town
+3 Dagenham & Redbridge / dagenham / dagenham and redbridge
+4 Gateshead
+4 Altrincham
+4 Wealdstone
+4 Eastleigh
+4 Maidenhead United / maidenhead
+5 Maidstone United / maidstone
+6 Dorking Wanderers / dorking`},
+
+{ cat:'nl', diff:'hard', q:'Name a club that won the National League North', hint:'Champions, 2015/16 to 2024/25', a:`
+1 Stockport County / stockport
+2 Salford City / salford
+2 Tamworth
+3 AFC Fylde / fylde
+3 Gateshead
+4 Solihull Moors / solihull
+4 Brackley Town / brackley
+6 King's Lynn Town / kings lynn / king's lynn / kings lynn town`},
+
+{ cat:'nl', diff:'hard', q:'Name a club that won the National League South', hint:'Champions, 2015/16 to 2024/25', a:`
+1 Yeovil Town / yeovil
+2 Sutton United / sutton
+2 Torquay United / torquay
+3 Maidstone United / maidstone
+3 Ebbsfleet United / ebbsfleet
+4 Wealdstone
+4 Truro City / truro
+5 Maidenhead United / maidenhead
+6 Havant & Waterlooville / havant / havant and waterlooville`},
+
+{ cat:'nl', diff:'normal', q:'Name a manager who won promotion out of the National League', hint:'Title or play-offs, 2015 to 2025', people:true, a:`
+1 Phil Parkinson / parkinson
+2 Dave Challinor / challinor
+2 Danny Cowley / cowley
+2 Paul Hurst / hurst
+2 Paul Cook / cook
+2 Micky Mellon / mellon
+3 Graham Alexander
+3 Justin Edinburgh / edinburgh
+3 Darrell Clarke
+3 Luke Williams
+3 Gary Johnson
+3 Andy Woodman / woodman
+4 John Askey / askey
+4 Mark Cooper
+4 Matt Gray
+4 Simon Weaver / weaver
+4 Dean Brennan / brennan
+5 David Dunn / dunn
+6 Martin Allen`},
+
+{ cat:'nl', diff:'easy', q:"Name a player from Wrexham's 2022/23 National League title-winning squad", hint:'The Ryan Reynolds & Rob McElhenney era', people:true, a:`
+1 Paul Mullin / mullin
+2 Ben Foster / foster
+2 Elliot Lee / elliott lee
+2 Ollie Palmer / palmer
+3 Ben Tozer / tozer
+3 Sam Dalby / dalby
+3 Aaron Hayden / hayden
+3 James Jones
+3 Jordan Davies
+4 Andy Cannon / cannon
+4 Anthony Forde / forde
+4 Callum McFadzean / mcfadzean
+4 Max Cleworth / cleworth
+4 Jacob Mendy / mendy
+4 Ryan Barnett / barnett
+4 Thomas O'Connor / tom o'connor
+4 Eoghan O'Connell / o'connell
+5 Luke Young
+5 Mark Howard
+6 Rob Lainton / lainton`},
+
+{ cat:'nl', diff:'easy', q:'Name an England international who played non-league football', hint:'Men’s senior caps · non-league loans count', people:true, a:`
+1 Jamie Vardy / vardy
+2 Ian Wright
+2 Stuart Pearce / pearce
+2 Chris Smalling / smalling
+2 Jordan Pickford / pickford
+3 Les Ferdinand / ferdinand
+3 Nick Pope / pope
+3 Tyrone Mings / mings
+3 Peter Crouch / crouch
+3 Kevin Phillips
+4 Callum Wilson
+4 Dominic Calvert-Lewin / calvert-lewin / dcl
+4 Ollie Watkins / watkins
+4 Jarrod Bowen / bowen
+4 Dean Henderson
+6 Chris Waddle / waddle`},
+
+{ cat:'nl', diff:'normal', q:'Name a non-league club that reached the FA Cup 4th round or further', hint:'Seasons from 2010/11 to 2024/25', a:`
+1 Wrexham
+2 Lincoln City / lincoln
+2 Sutton United / sutton
+2 Maidstone United / maidstone
+2 Luton Town / luton
+3 Crawley Town / crawley
+3 Boreham Wood
+3 Chorley
+3 Kidderminster Harriers / kidderminster
+6 Barnet`},
+
+{ cat:'nl', diff:'normal', q:"Name an English 'phoenix' club, reformed after the original folded", hint:'Formed since 2000', a:`
+1 AFC Wimbledon / wimbledon
+2 FC Halifax Town / halifax / halifax town
+2 Chester / chester fc
+2 Macclesfield / macclesfield fc / macclesfield town
+3 Hereford / hereford fc / hereford united
+3 Darlington / darlington 1883
+3 Bury / bury afc / bury fc
+4 AFC Telford United / telford / telford united
+4 Scarborough Athletic / scarborough
+5 Rushden & Diamonds / rushden and diamonds / rushden
+6 Salisbury / salisbury fc / salisbury city`},
 ];
 
 /* =========================================================
@@ -3904,7 +4196,7 @@ const lite=()=>S.players.map(p=>({id:p.id,name:p.name,score:p.score,wins:p.wins|
 /* =========================================================
    SETTINGS, CATEGORIES + LOCKER ITEMS
    ========================================================= */
-const CATS=[['all','everything'],['eng','english football'],['intl','international'],['euro','europe & ballon d\'or'],['careers','player careers'],['mgr','managers']];
+const CATS=[['all','everything'],['eng','english football'],['nl','national league'],['intl','international'],['euro','europe & ballon d\'or'],['careers','player careers'],['mgr','managers']];
 function catOf(q){
   if(q.cat)return q.cat;
   const t=q.q;
@@ -4029,19 +4321,43 @@ function broadcastLobby(){S.phase='lobby';broadcast({t:'lobby',code:S.code,playe
 function qid(i){let h=0;const t=QUESTIONS[i].q;for(let k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))|0;return (h>>>0).toString(36)}
 function getSeen(){try{const a=JSON.parse(localStorage.getItem('footillion-seen2')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch(e){return []}}
 function markSeen(i){const id=qid(i), a=getSeen().filter(x=>x!==id);a.push(id);localStorage.setItem('footillion-seen2',JSON.stringify(a.slice(-Math.max(6,QUESTIONS.length-12))))}
+/* ---------- the deck: every question shuffled once, no repeats until all have been played ---------- */
+function getDeck(){try{const a=JSON.parse(localStorage.getItem('footillion-deck')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch(e){return []}}
+function saveDeck(d){localStorage.setItem('footillion-deck',JSON.stringify(d))}
+function freshDeck(exclude){ // a brand-new shuffle of every question, with the ones just played at the very back
+  const all=shuffle(QUESTIONS.map((_,i)=>qid(i)));
+  return [...all.filter(id=>!exclude.has(id)),...shuffle(all.filter(id=>exclude.has(id)))];
+}
+function drawFromDeck(pool,n){
+  const byId=new Map(pool.map(i=>[qid(i),i]));
+  // questions anyone else in the lobby has had recently go to the back of the queue
+  const others=new Set(S.players.filter(p=>p.id!==S.myId&&Array.isArray(p.seen)).flatMap(p=>p.seen));
+  let deck=getDeck().filter(id=>QUESTIONS.some((_,i)=>qid(i)===id));
+  const valid=new Set(QUESTIONS.map((_,i)=>qid(i)));
+  QUESTIONS.forEach((_,i)=>{const id=qid(i);if(!deck.includes(id))deck.push(id)});   // new questions join the deck
+  deck=deck.filter(id=>valid.has(id));
+  const picked=[];
+  const take=d=>{
+    const fresh=d.filter(id=>byId.has(id)&&!others.has(id)), stale=d.filter(id=>byId.has(id)&&others.has(id));
+    for(const id of [...fresh,...stale]){if(picked.length>=n)break;if(!picked.includes(id))picked.push(id)}
+  };
+  take(deck);
+  if(picked.length<n){                 // this category/difficulty is used up: reshuffle the whole deck
+    deck=freshDeck(new Set(picked));
+    take(deck);
+  }
+  deck=deck.filter(id=>!picked.includes(id));
+  saveDeck(deck);
+  return shuffle(picked.map(id=>byId.get(id)));
+}
+function deckLeft(){const d=getDeck();return d.length||QUESTIONS.length}
 function hostStartGame(){
   if(!S.isHost)return;
   S.players.forEach(p=>p.score=0);
   let pool=poolFor(S.cfg.cat,S.cfg.diff);
-  if(pool.length<3){pool=poolFor(S.cfg.cat,'normal');toast('not enough '+S.cfg.diff+' questions in that category · using a mix')}
-  // pick questions nobody in the lobby has seen recently, in a random order
-  const heat=new Map();
-  [getSeen(),...S.players.filter(p=>p.id!==S.myId&&Array.isArray(p.seen)).map(p=>p.seen)].forEach(list=>{
-    list.forEach((id,pos)=>heat.set(id,(heat.get(id)||0)+1+(pos+1)/list.length));   // seen by more people / more recently = hotter
-  });
+  if(pool.length<Math.min(S.cfg.n,poolFor(S.cfg.cat,'normal').length)){pool=poolFor(S.cfg.cat,'normal');toast('not enough '+S.cfg.diff+' questions in that mode · using a mix')}
   S.total=Math.min(S.cfg.n,pool.length); S.secs=S.cfg.secs;
-  const ranked=shuffle(pool).map(i=>({i,h:heat.get(qid(i))||0})).sort((a,b)=>a.h-b.h);
-  S.qList=shuffle(ranked.slice(0,S.total).map(x=>x.i));
+  S.qList=drawFromDeck(pool,S.total);
   S.qNum=0; S.golden=null; S.goldenCount=0;
   hostNextQuestion();
 }
@@ -4056,7 +4372,7 @@ function hostGoldenQuestion(){
   let pool=poolFor(S.cfg.cat,S.cfg.diff).filter(i=>!used.has(i));
   if(!pool.length)pool=poolFor(S.cfg.cat,'normal').filter(i=>!used.has(i));
   if(!pool.length)pool=QUESTIONS.map((_,i)=>i).filter(i=>!used.has(i));
-  S.qList.push(shuffle(pool)[0]); S.qNum++; sendQuestion();
+  S.qList.push(drawFromDeck(pool,1)[0]); S.qNum++; sendQuestion();
 }
 const shooters=()=>S.golden?S.players.filter(p=>S.golden.includes(p.id)):S.players;
 function answeredMsg(){const ids=Object.keys(S.answers);return {t:'answered',ids,scored:ids.filter(k=>S.answers[k].trim())}}
@@ -4264,15 +4580,21 @@ function renderLobby(){
   renderSettings($('#lobbySettings'),S.isHost);
   show('lobby');
 }
+const CAT_ICON={all:'🎲',eng:'🦁',intl:'🌍',euro:'⭐',careers:'👟',mgr:'📋',nl:'🏟️'};
+const DIFF_INFO={easy:['EASY','famous answers'],normal:['NORMAL','mix of everything'],hard:['HARD','deep cuts']};
 function renderSettings(el,editable){
   if(!el)return;
-  const seg=(k,vals,fmt)=>`<div class="seg">${vals.map(v=>`<button class="segb ${S.cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}" ${editable?'':'disabled'}>${fmt?fmt(v):v}</button>`).join('')}</div>`;
+  const dis=editable?'':'disabled';
+  const seg=(k,vals,fmt)=>`<div class="seg big">${vals.map(v=>`<button class="segb ${S.cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}" ${dis}>${fmt?fmt(v):v}</button>`).join('')}</div>`;
+  const cur=CATS.find(c=>c[0]===S.cfg.cat);
   el.innerHTML=
-    `<div class="setrow"><span class="lbl">questions</span>${seg('n',[6,10,15])}</div>`+
-    `<div class="setrow"><span class="lbl">timer</span>${seg('secs',[15,30,45,60],v=>v+'s')}</div>`+
-    `<div class="setrow"><span class="lbl">difficulty</span>${seg('diff',DIFFS.map(d=>d[0]),v=>DIFFS.find(d=>d[0]===v)[1]+' · '+poolFor(S.cfg.cat,v).length)}</div>`+
-    `<div class="setrow"><span class="lbl">category</span>${seg('cat',CATS.map(c=>c[0]),v=>CATS.find(c=>c[0]===v)[1]+' · '+poolFor(v,S.cfg.diff).length)}</div>`+
-    (editable?'':'<div class="lbl" style="margin-top:6px">host picks the settings</div>');
+    `<div class="sethead">game mode <small>${CAT_ICON[cur[0]]} ${cur[1]}</small></div>`+
+    `<div class="modes">${CATS.map(([v,name])=>`<button class="segb modeb ${S.cfg.cat===v?'on':''} ${v==='nl'?'new':''}" data-k="cat" data-v="${v}" ${dis}><span class="mi">${CAT_ICON[v]}</span><span><span class="mt2">${name}</span><span class="mc">${poolFor(v,'normal').length} questions</span></span></button>`).join('')}</div>`+
+    `<div class="sethead">difficulty</div>`+
+    `<div class="diffs">${DIFFS.map(d=>d[0]).map(v=>`<button class="segb modeb d-${v} ${S.cfg.diff===v?'on':''}" data-k="diff" data-v="${v}" ${dis}><span class="mt2">${DIFF_INFO[v][0]}</span><span class="mc">${DIFF_INFO[v][1]} · ${poolFor(S.cfg.cat,v).length}</span></button>`).join('')}</div>`+
+    `<div class="sethead">questions per game</div>${seg('n',[6,10,15])}`+
+    `<div class="sethead">timer</div>${seg('secs',[15,30,45,60],v=>v+'s')}`+
+    (editable?`<div class="lbl" style="margin-top:12px">question deck · ${deckLeft()} of ${QUESTIONS.length} left before any repeat</div>`:'<div class="lbl" style="margin-top:10px">host picks the settings</div>');
 }
 function setCfg(k,v){
   if(S.mode==='multi'&&!S.isHost)return;
