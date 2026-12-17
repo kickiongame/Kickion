@@ -189,15 +189,16 @@
   .joinrow{display:flex;gap:8px;justify-content:center}
   .bigcodein{width:160px;font-size:30px;padding:8px}
   .credit{margin-top:18px;text-align:center;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:3px;color:var(--muted)}
-  .support{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:center;gap:8px;text-decoration:none;
     font-family:'Silkscreen',monospace;font-size:11px;letter-spacing:2px;color:#ffd34d;background:rgba(9,17,31,.93);
     border:2px solid #ffd34d;padding:9px 14px;box-shadow:0 0 12px rgba(255,211,77,.3);transition:box-shadow .2s,transform .08s}
-  .support:hover{box-shadow:0 0 22px rgba(255,211,77,.6)}
-  .support:active{transform:scale(.96)}
-  .support .cup{font-size:18px;line-height:1}
-  body.ingame .support{display:none}
-  @media (max-width:560px){.support{font-size:9px;padding:7px 10px;left:8px;bottom:8px}.homebottom{bottom:calc(2vh + 46px)}}
-  @media (max-width:900px) and (min-width:561px){.homebottom{bottom:calc(3vh + 50px)}}
+  .lboard{padding:7px 12px 8px;margin-bottom:8px}
+  .lbhead{margin-bottom:4px}
+  .lbrows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .lbr{display:flex;align-items:center;gap:6px;min-width:0;font-size:20px;line-height:1.1}
+  .lbr.me .lbname{color:var(--cyan)}
+  .lbrank{font-family:'Silkscreen',monospace;font-size:14px}
+  .lbname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  @media (max-width:560px){.lbr{font-size:16px}.lbrows{gap:4px}}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:2px;
     padding:10px 14px;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--text);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -228,6 +229,7 @@
       <button class="menubtn mb-set" onclick="openScreen('settingsScr')"><span class="mi">⚙</span>SETTINGS</button>
       <button class="menubtn mb-lock" onclick="openLocker()"><span class="mi">♛</span>LOCKER</button>
     </div>
+    <div class="lboard panel" id="lboard"></div>
     <div class="stats" id="statsRow"></div>
     <div class="namerow panel"><span class="lbl">player</span><input id="nameIn" maxlength="16" placeholder="your name…"></div>
     <button class="dive" onclick="startSolo()">▼ KICK OFF ▼</button>
@@ -358,7 +360,6 @@
   </div>
 </section>
 
-<a class="support" id="supportBtn" href="https://buymeacoffee.com/kickion" target="_blank" rel="noopener noreferrer"><span class="cup">☕</span>Support us!</a>
 <div class="toast panel" id="toast"></div>
 
 <script>
@@ -3730,6 +3731,7 @@ function copyCode(){navigator.clipboard?.writeText(S.code).then(()=>toast('Code 
 function onMsg(m){
   if(!m||typeof m!=='object')return;
   if(m.players&&!S.isHost)S.players=m.players;
+  if(m.players)noteWins(m.players);
   switch(m.t){
     case 'lobby':  S.phase='lobby'; S.code=m.code; if(!S.isHost&&m.cfg)S.cfg=sanitizeCfg(m.cfg); renderLobby(); break;
     case 'question': renderQuestion(m); break;
@@ -4300,21 +4302,21 @@ const Scene=(()=>{
 
   /* ---------- shots ---------- */
   const SHOTS={
-    1:{u:.64,v:.02,arc:0,curl:0,dur:1300,ease:eo,trail:null,emit:'dust',spin:5,goal:true,net:.45,
-       kp:{dir:-1,dist:.4,h:.06,delay:280,dur:560}},
-    2:{u:.2,v:.55,arc:.08,curl:0,dur:520,ease:lin,trail:'streak',emit:null,spin:8,goal:true,net:.85,pre:'cross',
+    1:{u:.58,v:.05,arc:.03,curl:0,dur:380,ease:eo,trail:null,emit:'dust',spin:8,goal:true,net:.5,pre:'tapin',label:'SCRAMBLE IN THE BOX',
+       kp:{dir:1,dist:.45,h:.12,delay:-260,dur:440}},
+    2:{u:.2,v:.55,arc:.08,curl:0,dur:520,ease:lin,trail:'streak',emit:null,spin:8,goal:true,net:.85,pre:'cross',label:'CROSS COMING IN',
        kp:{dir:1,dist:.55,h:.35,delay:110,dur:520}},
-    3:{u:.9,v:.32,arc:.18,curl:.32,dur:980,ease:lin,trail:'cyan',emit:'spark',spin:16,goal:true,net:1,
-       kp:{dir:1,dist:.62,h:.3,delay:420,dur:620}},
-    4:{u:.1,v:.86,arc:.04,curl:-.04,dur:430,ease:lin,trail:'fire',emit:'fire',spin:22,goal:true,net:1.6,shake:5,
-       kp:{dir:-1,dist:.58,h:.55,delay:250,dur:480}},
-    5:{u:.93,v:.9,arc:.14,curl:-.1,dur:640,ease:t=>t*t*.4+t*.6,trail:'plasma',emit:'plasma',spin:30,goal:true,net:2.2,shake:8,pre:'toss',slow:true,
+    3:{u:.08,v:.78,arc:.34,curl:.46,dur:1080,ease:lin,trail:'cyan',emit:'spark',spin:18,goal:true,net:1.1,pre:'freekick',label:'FREE KICK',
+       kp:{dir:-1,dist:.7,h:.45,delay:600,dur:520}},
+    4:{u:.9,v:.86,arc:.07,curl:.03,dur:560,ease:lin,trail:'fire',emit:'fire',spin:24,goal:true,net:1.7,shake:6,pre:'longrange',label:'FROM DISTANCE',
+       kp:{dir:1,dist:.58,h:.55,delay:300,dur:480}},
+    5:{u:.93,v:.9,arc:.14,curl:-.1,dur:640,ease:t=>t*t*.4+t*.6,trail:'plasma',emit:'plasma',spin:30,goal:true,net:2.2,shake:8,pre:'toss',slow:true,label:'BALL IN THE AIR',
        kp:{dir:1,dist:.62,h:.6,delay:320,dur:500}},
-    6:{u:.07,v:.93,arc:.16,curl:.1,dur:700,ease:t=>t*t*.4+t*.6,trail:'gold',emit:'gold',spin:36,goal:true,net:2.6,shake:10,pre:'toss',slow:true,
-       kp:{dir:-1,dist:.62,h:.6,delay:320,dur:500}},
-    miss:{u:.74,v:2.2,arc:.1,curl:.05,dur:620,ease:lin,trail:null,emit:'smoke',spin:12,goal:false,
+    6:{u:.93,v:.9,arc:.16,curl:-.08,dur:560,ease:t=>t*t*.4+t*.6,trail:'gold',emit:'gold',spin:36,goal:true,net:2.6,shake:10,pre:'dribble',slow:true,label:'SOLO RUN',
+       kp:{dir:1,dist:.62,h:.6,delay:250,dur:480}},
+    miss:{u:.74,v:2.2,arc:.1,curl:.05,dur:620,ease:lin,trail:null,emit:'smoke',spin:12,goal:false,label:'PENALTY',
        kp:{dir:1,dist:.1,h:.08,delay:260,dur:380}},
-    saved:{u:.5,v:.4,arc:.04,curl:0,dur:1150,ease:eo,trail:null,emit:null,spin:4,goal:false,save:true,kp:null},
+    saved:{u:.5,v:.4,arc:.04,curl:0,dur:1150,ease:eo,trail:null,emit:null,spin:4,goal:false,save:true,kp:null,label:'PENALTY'},
   };
   const WIND=1000;
 
@@ -4392,14 +4394,78 @@ const Scene=(()=>{
         break;
     }
   }
-  function drawStriker(){
-    const P=st.striker,s=P.s,po=POSES[P.pose]||POSES.stand;
+  function drawPerson(P,kit){
+    const s=P.s,po=POSES[P.pose]||POSES.stand;
     const air=P.gy-P.y, sw=Math.max(2,(8+Math.abs(Math.sin(P.a))*14)*s);
     c.fillStyle=`rgba(0,0,0,${Math.max(.12,.4-air/(G.gh*3))})`;
     c.beginPath(); c.ellipse(P.x,P.gy,sw,Math.max(1,sw*.3),0,0,7); c.fill();
     c.save(); c.translate(P.x,P.y+(po.drop||0)*s); c.translate(0,-14*s); c.rotate(P.a); c.translate(0,14*s); c.scale(s,s);
-    drawSprite(c,{...po,happy:/cheer|slide/.test(P.pose)},P.front,(st.anim&&st.anim.kit)||st.kitIdle,st.t);
+    drawSprite(c,{...po,happy:/cheer|slide/.test(P.pose)},P.front,kit,st.t);
     c.restore();
+  }
+  function drawStriker(){drawPerson(st.striker,(st.anim&&st.anim.kit)||st.kitIdle)}
+  function drawDefs(){[...(st.defs||[])].sort((a,b)=>a.gy-b.gy).forEach(d=>drawPerson(d,d.kit))}
+
+  /* ---------- set-pieces ---------- */
+  const F=f=>lerp(G.groundY,G.spotY,f);       // depth: 0 = goal line, 1 = penalty spot, >1 further out
+  const X=u=>G.gx+u*G.gw;                      // across: 0 = left post, 1 = right post
+  const OPP=k=>(k&&k.shirt==='stripes')?{shirt:'blue',hat:'none'}:{shirt:'stripes',hat:'none'};
+  const DRIB=()=>[{x:X(.62),y:F(1.32)},{x:X(.3),y:F(1.02)},{x:X(.66),y:F(.72)},{x:X(.42),y:F(.42)}];
+  function pathAt(pts,t){
+    const n=pts.length-1, f=clamp(t)*n, i=Math.min(n-1,Math.floor(f)), u=f-i, e=u*u*(3-2*u);
+    return {x:lerp(pts[i].x,pts[i+1].x,e),y:lerp(pts[i].y,pts[i+1].y,e)};
+  }
+  function plan(cfg){
+    switch(cfg.pre){
+      case 'cross':{const y=F(.35);return {pre:760,S0:{x:X(.82),y,h:G.gh*.16+39*sFor(y)-.9*depthR(y)}}}
+      case 'toss':return {pre:620,S0:{x:G.cx,y:G.spotY,h:G.gh*.9}};
+      case 'tapin':return {pre:700,cut:true,S0:{x:X(.42),y:F(.3),h:0}};
+      case 'freekick':return {pre:0,cut:true,S0:{x:X(.68),y:F(1.25),h:0}};
+      case 'longrange':return {pre:0,cut:true,S0:{x:X(.56),y:F(1.4),h:0}};
+      case 'dribble':{const p=DRIB();return {pre:2300,cut:true,S0:{x:p[3].x,y:p[3].y,h:0}}}
+    }
+    return {pre:0,S0:{x:G.cx,y:G.spotY,h:0}};
+  }
+  const mk=(x,gy,pose,o={})=>({x,gy,y:gy-(o.lift||0),s:o.s||sFor(gy),pose,a:o.a||0,front:o.front!==false,kit:o.kit});
+  function simDefs(te,fs,fe,cfg,S0){
+    const D=[], kit=OPP(st.anim.kit), E={x:X(cfg.u)};
+    if(cfg.pre==='freekick'){
+      // a four-man wall on the straight line to goal; the ball bends round its right-hand end
+      const yW=F(.62), s=sFor(yW), wt=(S0.y-yW)/(S0.y-G.groundY), cxW=lerp(S0.x,E.x,wt)+3*s;
+      const jt=clamp((te-fs+60)/520), lift=(te>fs-60)?Math.sin(Math.PI*jt)*G.gh*.14:0;
+      for(let i=0;i<4;i++)D.push(mk(cxW+(i-1.5)*13*s,yW,lift>1?'jump':'stand',{lift:lift*(1-i*.06),kit}));
+    }
+    if(cfg.pre==='longrange'){
+      // one defender charges out and slides in too late, another holds the line
+      const yS=S0.y-G.gh*.05, from={x:X(1.05),y:F(.85)}, to={x:S0.x+G.gh*.22,y:yS};
+      const rt=clamp(te/(fs-120));
+      if(te<fs-120)D.push(mk(lerp(from.x,to.x,eo(rt)),lerp(from.y,to.y,eo(rt)),runPose(),{kit}));
+      else{const lt=clamp((te-fs+120)/320);D.push(mk(to.x-G.gh*.12*eo(lt),to.y+2,'jump',{a:-1.35*eo(lt),lift:-8*sFor(to.y)*lt,kit}))}
+      D.push(mk(X(.3),F(.55),te>fs?'despair':'stand',{kit}));
+    }
+    if(cfg.pre==='dribble'){
+      // three defenders, each beaten in turn
+      const pts=DRIB(), path=clamp((te-WIND)/(fs-WIND));
+      [[.32,1,-1],[.62,2,1],[.88,3,-1]].forEach(([when,i,side])=>{
+        const p=pts[i], q=pts[i-1], dx=lerp(q.x,p.x,.55)+side*G.gh*.28, dy=lerp(q.y,p.y,.55);
+        const lt=clamp((path-when+.08)/.12);
+        if(lt<=0)D.push(mk(dx,dy,'stand',{kit,lift:Math.abs(Math.sin(st.t/260+i))*.6}));
+        else D.push(mk(dx-side*G.gh*.16*eo(lt),dy+2,'jump',{a:side*1.35*eo(lt),lift:-8*sFor(dy)*lt,kit}));
+      });
+    }
+    if(cfg.pre==='cross'&&te>WIND){
+      // a centre-back jumps with you, but not high enough
+      const jt=clamp((te-(fs-240))/520), lift=te>fs-240?Math.sin(Math.PI*jt)*G.gh*.1:0;
+      D.push(mk(S0.x+G.gh*.2,S0.y+3,lift>1?'jump':'stand',{lift,kit}));
+    }
+    if(cfg.pre==='tapin'){
+      // a defender slides in a moment too late
+      const from={x:X(.02),y:F(.48)}, to={x:S0.x-G.gh*.22,y:S0.y+2};
+      const lt=clamp((te-(fs-320))/420);
+      if(te<fs-320)D.push(mk(from.x,from.y,'stand',{kit}));
+      else D.push(mk(lerp(from.x,to.x,eo(lt)),lerp(from.y,to.y,eo(lt)),'jump',{a:1.35*eo(clamp(lt*1.5)),lift:-8*sFor(to.y)*clamp(lt*1.5),kit}));
+    }
+    st.defs=D;
   }
   function simStriker(te,fs,fe,cfg,A,S0){
     const P=st.striker, ip=idlePos(), pp=plantPos();
@@ -4414,6 +4480,26 @@ const Scene=(()=>{
       if(tier>=4&&tc>450){const u=tc-450;x+=sp*320*(1-Math.exp(-u/320));pose='slide'}
       setP(Math.min(x,W-8*C.s),C.gy,pose,{s:C.s,front:tier>=4&&tc>450,lift:pose==='slide'?0:Math.abs(Math.sin(tc/95*Math.PI/2))*1.2});
       return;
+    }
+    if(cfg.pre==='tapin'){ // lurking in the box, then a stab from two yards
+      const st0={x:X(.1),gy:F(.58)}, s=sFor(S0.y), px=S0.x-8*s;
+      if(te<WIND){setP(st0.x,st0.gy,'stand',{lift:Math.abs(Math.sin(st.t/300))*.6});return}
+      if(te<fs){const t=eo(clamp((te-WIND)/(fs-WIND)));const gy=lerp(st0.gy,S0.y,t);setP(lerp(st0.x,px,t),gy,t>.88?'plant':runPose(),{s:sFor(gy)});return}
+      const kt=te-fs;setP(px,S0.y,kt<170?'kick':kt<420?'follow':'stand',{s});return;
+    }
+    if(cfg.pre==='freekick'||cfg.pre==='longrange'){ // stand over it, then a run-up
+      const fk=cfg.pre==='freekick', s=sFor(S0.y+1), px=S0.x-8*s;
+      const back={x:S0.x-(fk?G.gh*.24:G.gh*.5),gy:S0.y+(fk?G.gh*.1:G.gh*.06)};
+      const runFrom=fk?620:200;
+      if(te<runFrom){setP(back.x,back.gy,'stand',{lift:Math.abs(Math.sin(st.t/350))*.5});return}
+      if(te<fs){const t=eo(clamp((te-runFrom)/(fs-runFrom)));const gy=lerp(back.gy,S0.y+1,t);setP(lerp(back.x,px,t),gy,t>.82?'plant':runPose(),{s:sFor(gy)});return}
+      const kt=te-fs;setP(px,S0.y+1,kt<170?'kick':kt<420?'follow':'stand',{s});return;
+    }
+    if(cfg.pre==='dribble'){ // weave past three defenders
+      const pts=DRIB();
+      if(te<WIND){const p=pts[0];setP(p.x-6*sFor(p.y),p.y+3,'stand',{lift:Math.abs(Math.sin(st.t/300))*.6});return}
+      if(te<fs){const p=pathAt(pts,(te-WIND)/(fs-WIND));setP(p.x-6*sFor(p.y),p.y+3,runPose());return}
+      const p=pts[pts.length-1],kt=te-fs,s=sFor(p.y);setP(p.x-8*s,p.y+1,kt<170?'kick':kt<420?'follow':'stand',{s});return;
     }
     if(cfg.pre==='cross'){ // lay it off wide, then attack the cross
       if(te<250){strikerIdle();return}
@@ -4460,12 +4546,13 @@ const Scene=(()=>{
   function once(A,key,fn){if(!A.fired[key]){A.fired[key]=1;fn()}}
   function simShot(k){
     const A=st.anim,cfg=A.cfg,B=st.ball,K=st.keeper,te=st.t-A.t0;
-    const preDur=cfg.pre==='cross'?760:cfg.pre==='toss'?620:0;
+    const PL=plan(cfg), preDur=PL.pre, S0=PL.S0;
     const fs=WIND+preDur, fe=fs+cfg.dur;
     const spot={x:G.cx,y:G.spotY,h:0};
-    let S0=spot;
-    if(cfg.pre==='cross'){const y=lerp(G.groundY,G.spotY,.35);S0={x:G.gx+G.gw*.82,y,h:G.gh*.16+39*sFor(y)-.9*depthR(y)}}
-    if(cfg.pre==='toss')S0={x:G.cx,y:G.spotY,h:G.gh*.9};
+    once(A,'label',()=>{
+      if(PL.cut){st.flash=.45;st.flashCol='#0b1626'}
+      if(cfg.label)st.board={text:cfg.label,color:'#e6f0ff',until:st.t+WIND+preDur*.6};
+    });
     const E={x:G.gx+cfg.u*G.gw,y:G.groundY,h:cfg.v*G.gh};
     const px=B.x,py=B.y;
     A.inFlight=false;
@@ -4473,10 +4560,19 @@ const Scene=(()=>{
     st.slow=(cfg.slow&&te>fs+cfg.dur*.45&&te<fe+260)?.3:1;
     if(te<WIND){
       placeIdle(); keeperIdle();
+      if(cfg.pre==='tapin'){setB(W+14,F(.34),0);B.op=0}
+      if(cfg.pre==='freekick'||cfg.pre==='longrange')setB(S0.x,S0.y,0);
+      if(cfg.pre==='dribble'){const p=DRIB()[0];setB(p.x+2,p.y-2,0)}
       if(cfg.pre==='cross'&&te>=520){const t=clamp((te-520)/(WIND-520));lerpB(spot,{x:W+14,y:lerp(G.groundY,G.spotY,.3),h:0},t,G.gh*.05,0);B.spin+=.2*k;if(t>=1)B.op=0}
     }else if(te<fs){
       const t=(te-WIND)/preDur; B.op=1;
       if(cfg.pre==='cross'){lerpB({x:W+14,y:lerp(G.groundY,G.spotY,.15),h:G.gh*.5},S0,t,G.gh*.9,0)}
+      else if(cfg.pre==='tapin'){lerpB({x:W+14,y:F(.34),h:0},S0,eo(t),G.gh*.04,0);if(Math.random()<.3*k)emitTrail('dust',1)}
+      else if(cfg.pre==='dribble'){
+        const pts=DRIB(), a=pathAt(pts,t), b=pathAt(pts,Math.min(1,t+.035));
+        setB(lerp(a.x,b.x,.9),lerp(a.y,b.y,.9)-1,Math.abs(Math.sin(t*Math.PI*9))*G.gh*.03);
+        if(Math.random()<.25*k)emitTrail('dust',1);
+      }
       else{setB(G.cx,G.spotY,S0.h*eo(t)); if(t<.08)once(A,'pop',()=>{for(let i=0;i<8;i++)emitTrail('dust',1)})}
       B.spin+=.12*k; keeperIdle();
     }else if(te<fe){
@@ -4529,6 +4625,7 @@ const Scene=(()=>{
     if(A.inFlight&&k>0){B.vx=(B.x-px)/k;B.vy=(B.y-py)/k}
     if(!A.inFlight&&st.hist.length)st.hist.shift();
     simStriker(te,fs,fe,cfg,A,S0);
+    simDefs(te,fs,fe,cfg,S0);
     // keeper
     if(te>=WIND){
       if(cfg.kp){
@@ -4572,6 +4669,7 @@ const Scene=(()=>{
     const B=st.ball;
     if(B.behind)drawBall();
     drawKeeper(); drawFrame();
+    drawDefs();
     const hb=st.anim&&st.anim.cfg.pre==='cross';
     if(hb)drawStriker();
     drawTrail(); drawGlow();
@@ -4586,7 +4684,7 @@ const Scene=(()=>{
   return {
     reset(){
       if(st.anim&&!st.anim.resolved){st.anim.resolved=true;st.anim.res()}
-      st.anim=null; st.slow=1; st.speed=1; st.hist=[]; st.board=null; placeIdle(); strikerIdle();
+      st.anim=null; st.slow=1; st.speed=1; st.hist=[]; st.board=null; st.defs=[]; placeIdle(); strikerIdle();
       net.forEach(p=>{p.dx=p.dy=p.vx=p.vy=0});
     },
     shoot(kind,onImpact,o={}){
@@ -4605,7 +4703,7 @@ const Scene=(()=>{
 (function init(){
   $('#tierTable').innerHTML=Object.values(TIERS).map(t=>`<div class="tier"><b style="color:${t.color}">${t.pts}</b>${t.name.toLowerCase()}</div>`).join('');
   {const saved=localStorage.getItem('footillion-name')||'';$('#nameIn').value=nameProblem(saved)?'':saved;}
-  $('#nameIn').addEventListener('input',e=>{e.target.classList.toggle('badname',!!nameProblem(e.target.value))});
+  $('#nameIn').addEventListener('input',e=>{e.target.classList.toggle('badname',!!nameProblem(e.target.value));renderBoard()});
   $('#answerIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(false)});
   $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinLobby()});
   const j=new URLSearchParams(location.search).get('join');
@@ -4616,6 +4714,27 @@ function getStats(){try{return Object.assign({played:0,wins:0,solo:0},JSON.parse
 function saveStats(st){localStorage.setItem('footillion-stats',JSON.stringify(st))}
 function crown(w){return ` <span class="crown">♛${w|0}</span>`}
 function winsOf(id){const p=S.players.find(p=>p.id===id);return p?p.wins|0:0}
+/* ---------- leaderboard: everyone you've played multiplayer with ---------- */
+function getBoard(){try{return JSON.parse(localStorage.getItem('footillion-board')||'{}')}catch(e){return {}}}
+function noteWins(players){
+  if(S.mode!=='multi')return;
+  const b=getBoard(); let changed=false;
+  players.forEach(p=>{
+    if(!p||!p.name||p.id===S.myId)return;
+    const k=p.name.trim().toLowerCase(); if(!k||nameProblem(p.name))return;
+    const w=Math.max(0,p.wins|0);
+    if(!b[k]||b[k].wins<w||b[k].name!==p.name){b[k]={name:p.name,wins:Math.max(w,(b[k]&&b[k].wins)|0)};changed=true}
+  });
+  if(changed)localStorage.setItem('footillion-board',JSON.stringify(b));
+}
+function renderBoard(){
+  const me=($('#nameIn').value.trim()||localStorage.getItem('footillion-name')||'You').slice(0,16);
+  const b=getBoard(); delete b[me.toLowerCase()];
+  const rows=[...Object.values(b),{name:me,wins:getStats().wins,me:true}].sort((x,y)=>y.wins-x.wins||(y.me?1:0)-(x.me?1:0)).slice(0,3);
+  const medal=['#ffd34d','#c9d3e0','#d08a4e'];
+  $('#lboard').innerHTML=`<div class="lbl lbhead">♛ leaderboard${Object.keys(b).length?'':' · play multiplayer to fill it'}</div><div class="lbrows">`+
+    rows.map((r,i)=>`<div class="lbr ${r.me?'me':''}"><span class="lbrank" style="color:${medal[i]}">${i+1}</span><span class="lbname">${esc(r.name)}${r.me?' · you':''}</span><span class="crown">♛${r.wins|0}</span></div>`).join('')+`</div>`;
+}
 function renderBest(){
   const b=localStorage.getItem('footillion-best'), st=getStats();
   const rate=st.played?Math.round(st.wins/st.played*100)+'%':'—';
@@ -4625,6 +4744,7 @@ function renderBest(){
     `<div class="stat panel"><div class="lbl">matches</div><div class="sv">${st.played}</div></div>`+
     `<div class="stat panel"><div class="lbl">solo best</div><div class="sv cyan">${b||'—'}</div></div>`;
   $('#bestLine').textContent=st.solo?'solo games · '+st.solo:'';
+  renderBoard();
 }
 </script>
 </body>
